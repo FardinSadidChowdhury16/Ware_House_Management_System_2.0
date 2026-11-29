@@ -462,10 +462,10 @@ export function NewStockInPage() {
         </div>
       </Card>
 
-      {/* Card 2: Lower Part — Blue Add Item Button + Barcode Scan + Product List */}
+      {/* Card 2: Lower Part — Barcode Scan + Product List */}
       <Card>
         <div className="p-5 space-y-4">
-          {/* Header with Blue Add Item Button */}
+          {/* Header */}
           <div className="flex items-center justify-between flex-wrap gap-3 pb-3 border-b border-slate-100">
             <div className="flex items-center gap-2.5">
               <Package size={18} className="text-blue-600" />
@@ -477,25 +477,10 @@ export function NewStockInPage() {
                   </span>
                 </h3>
                 <p className="text-xs text-slate-400">
-                  Click Add Item or scan barcode below to add products to the list
+                  Scan barcode or enter SKU below to add products to the list
                 </p>
               </div>
             </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                if (scanInput.trim()) {
-                  handleScanBarcode();
-                } else {
-                  scanInputRef.current?.focus();
-                }
-              }}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition-colors cursor-pointer"
-            >
-              <Plus size={15} />
-              Add Item
-            </button>
           </div>
 
           {/* Scan Option */}
