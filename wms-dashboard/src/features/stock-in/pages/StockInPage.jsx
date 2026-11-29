@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { 
   Toolbar, SearchBox, DateRangeFilter, FilterChips, Select, PrimaryButton,
   Card, Th, Td, Pagination, EmptyTable, Badge, Modal, TextInput, useToast, GhostButton,
@@ -628,6 +629,7 @@ function NewStockInModal({ isOpen, onClose, onSuccess, warehouses, suppliers, de
 
 // ─── Main Stock In Page ────────────────────────────────────────────────────
 export function StockInPage() {
+  const navigate = useNavigate();
   const { selectedWarehouseId, myWarehouses } = useWarehouseFilter();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
@@ -686,7 +688,7 @@ export function StockInPage() {
               data={movements}
             />
             <PrimaryButton 
-              onClick={() => setIsModalOpen(true)} 
+              onClick={() => navigate("/stock-in/new")} 
               icon={Plus}
               className="shrink-0 whitespace-nowrap"
             >

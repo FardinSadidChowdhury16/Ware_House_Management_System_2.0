@@ -73,6 +73,9 @@ class StockMovementCreate(BaseModel):
     is_cross_project: Optional[bool] = False
     reference_type: Optional[str] = None
     reference_id: Optional[int] = None
+    gl_code: Optional[str] = None
+    lc_number: Optional[str] = None
+    batch_number: Optional[str] = None
     note: Optional[str] = None
     attachment_url: Optional[str] = None
 
@@ -99,6 +102,9 @@ class StockInRequest(BaseModel):
     supplier_id: Optional[int] = None
     project_id: Optional[int] = None
     reference_number: Optional[str] = None
+    gl_code: Optional[str] = None
+    lc_number: Optional[str] = None
+    batch_number: Optional[str] = None
     note: Optional[str] = None
     attachment_url: Optional[str] = None
     items: List[StockInLineItem]
@@ -123,6 +129,9 @@ class StockOutRequest(BaseModel):
     project_id: Optional[int] = None
     customer_name: Optional[str] = None
     reference_number: Optional[str] = None
+    gl_code: Optional[str] = None
+    lc_number: Optional[str] = None
+    batch_number: Optional[str] = None
     note: Optional[str] = None
     attachment_url: Optional[str] = None
     items: List[StockOutLineItem]
@@ -210,6 +219,9 @@ class StockMovementListItem(BaseModel):
     reference_type: Optional[str] = None
     reference_id: Optional[Any] = None
     reference_number: Optional[str] = None
+    gl_code: Optional[str] = None
+    lc_number: Optional[str] = None
+    batch_number: Optional[str] = None
     note: Optional[str] = None
     attachment_url: Optional[str] = None
     created_by: Optional[int] = None

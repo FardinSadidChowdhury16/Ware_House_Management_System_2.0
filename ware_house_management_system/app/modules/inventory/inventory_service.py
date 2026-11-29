@@ -230,6 +230,9 @@ class InventoryService:
                         is_cross_project=False,
                         reference_type="purchase_in",
                         reference_id=ref_id,
+                        gl_code=getattr(data, "gl_code", None),
+                        lc_number=getattr(data, "lc_number", None),
+                        batch_number=getattr(data, "batch_number", None),
                         note=combined_note,
                         attachment_url=data.attachment_url,
                     )
@@ -257,6 +260,9 @@ class InventoryService:
                     is_cross_project=False,
                     reference_type="purchase_in",
                     reference_id=ref_id,
+                    gl_code=getattr(data, "gl_code", None),
+                    lc_number=getattr(data, "lc_number", None),
+                    batch_number=getattr(data, "batch_number", None),
                     note=combined_note,
                     attachment_url=data.attachment_url,
                 )
@@ -395,6 +401,9 @@ class InventoryService:
                         is_cross_project=is_cross,
                         reference_type="sale_out",
                         reference_id=ref_id,
+                        gl_code=getattr(data, "gl_code", None),
+                        lc_number=getattr(data, "lc_number", None),
+                        batch_number=getattr(data, "batch_number", None),
                         note=item_note,
                         attachment_url=data.attachment_url,
                     )
@@ -433,6 +442,9 @@ class InventoryService:
                     project_id=getattr(data, "project_id", None),
                     reference_type="sale_out",
                     reference_id=ref_id,
+                    gl_code=getattr(data, "gl_code", None),
+                    lc_number=getattr(data, "lc_number", None),
+                    batch_number=getattr(data, "batch_number", None),
                     note=combined_note,
                     attachment_url=data.attachment_url,
                 )

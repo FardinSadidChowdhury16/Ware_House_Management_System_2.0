@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
 import { 
   Toolbar, SearchBox, DateRangeFilter, FilterChips, Select, PrimaryButton,
   Card, Th, Td, Pagination, EmptyTable, Badge, Modal, TextInput, useToast, GhostButton,
@@ -1045,6 +1046,7 @@ function NewStockOutModal({ isOpen, onClose, onSuccess, warehouses, customers, p
 
 // ─── Main Stock Out Page ───────────────────────────────────────────────────
 export function StockOutPage() {
+  const navigate = useNavigate();
   const { selectedWarehouseId, myWarehouses } = useWarehouseFilter();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
@@ -1112,7 +1114,7 @@ export function StockOutPage() {
               data={movements}
             />
             <PrimaryButton 
-              onClick={() => setIsModalOpen(true)} 
+              onClick={() => navigate("/stock-out/new")} 
               icon={Plus}
               className="shrink-0 whitespace-nowrap"
             >

@@ -318,6 +318,30 @@ export function MovementDetailModal({ movement, direction, onClose }) {
                     : "System")}
               </span>
             </div>
+            {movement.gl_code && (
+              <div>
+                <span className="mb-0.5 block text-slate-400">GL Code</span>
+                <span className="block truncate font-mono font-semibold text-slate-800">
+                  {movement.gl_code}
+                </span>
+              </div>
+            )}
+            {movement.lc_number && (
+              <div>
+                <span className="mb-0.5 block text-slate-400">LC Number</span>
+                <span className="block truncate font-mono font-semibold text-slate-800">
+                  {movement.lc_number}
+                </span>
+              </div>
+            )}
+            {movement.batch_number && (
+              <div>
+                <span className="mb-0.5 block text-slate-400">Batch Number</span>
+                <span className="block truncate font-mono font-semibold text-slate-800">
+                  {movement.batch_number}
+                </span>
+              </div>
+            )}
           </div>
 
           {/* Clean Note — only if actual note content exists */}

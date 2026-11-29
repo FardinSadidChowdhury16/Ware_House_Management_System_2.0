@@ -10,7 +10,9 @@ import { WarehousesPage } from "../../features/warehouses/pages/WarehousesPage.j
 import { ProductsPage } from "../../features/products/pages/ProductsPage.jsx";
 import { BarcodePage } from "../../features/barcode/pages/BarcodePage.jsx";
 import { StockInPage } from "../../features/stock-in/pages/StockInPage.jsx";
+import { NewStockInPage } from "../../features/stock-in/pages/NewStockInPage.jsx";
 import { StockOutPage } from "../../features/stock-out/pages/StockOutPage.jsx";
+import { NewStockOutPage } from "../../features/stock-out/pages/NewStockOutPage.jsx";
 import { TransferPage } from "../../features/transfer/pages/TransferPage.jsx";
 import { ApprovalsPage } from "../../features/approvals/pages/ApprovalsPage.jsx";
 import { InventoryPage } from "../../features/inventory/pages/InventoryPage.jsx";
@@ -45,7 +47,9 @@ export function AppRouter() {
           <Route path="products" element={<PermissionRoute permission="product_read"><ProductsPage /></PermissionRoute>} />
           <Route path="barcode" element={<PermissionRoute permission="barcode_read"><BarcodePage /></PermissionRoute>} />
           <Route path="stock-in" element={<PermissionRoute permission="stock_in_read"><StockInPage /></PermissionRoute>} />
+          <Route path="stock-in/new" element={<PermissionRoute permission="stock_in_write"><NewStockInPage /></PermissionRoute>} />
           <Route path="stock-out" element={<PermissionRoute permission="stock_out_read"><StockOutPage /></PermissionRoute>} />
+          <Route path="stock-out/new" element={<PermissionRoute permission="stock_out_write"><NewStockOutPage /></PermissionRoute>} />
           <Route path="transfer" element={<PermissionRoute permission="transfer_read"><TransferPage /></PermissionRoute>} />
           <Route path="approvals" element={<PermissionRoute permission="approval_read"><ApprovalsPage /></PermissionRoute>} />
           <Route path="inventory" element={<PermissionRoute permission="inventory_read"><InventoryPage /></PermissionRoute>} />
