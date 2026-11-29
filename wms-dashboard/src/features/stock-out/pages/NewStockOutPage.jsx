@@ -104,9 +104,6 @@ export function NewStockOutPage() {
   const [customerInputMode, setCustomerInputMode] = useState("select");
   const [projectId, setProjectId] = useState("");
   const [referenceNumber, setReferenceNumber] = useState("");
-  const [glCode, setGlCode] = useState("");
-  const [lcNumber, setLcNumber] = useState("");
-  const [batchNumber, setBatchNumber] = useState("");
   const [note, setNote] = useState("");
   const [attachmentUrl, setAttachmentUrl] = useState("");
   const [showCustomerDetail, setShowCustomerDetail] = useState(false);
@@ -307,9 +304,6 @@ export function NewStockOutPage() {
       const payload = {
         warehouse_id: Number(warehouseId),
         reference_number: referenceNumber.trim() || undefined,
-        gl_code: glCode.trim() || undefined,
-        lc_number: lcNumber.trim() || undefined,
-        batch_number: batchNumber.trim() || undefined,
         note: note.trim() || undefined,
         attachment_url: attachmentUrl || undefined,
         items: formattedItems,
@@ -340,7 +334,7 @@ export function NewStockOutPage() {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-3">
       {/* Top Page Header */}
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div className="flex items-center gap-3">
@@ -377,166 +371,141 @@ export function NewStockOutPage() {
         <span>This request will be sent to the approval queue. Stock will be deducted once approved.</span>
       </div>
 
-      {/* Card 1: 1st Line Necessary Info & 2nd Line Note + Attachment */}
+      {/* Card 1: Compact Structured Dispatch Details */}
       <Card>
-        <div className="p-5 space-y-5">
-          {/* 1st Line: Necessary Info (including GL Code, LC Number, Batch Number) */}
-          <div>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">
-              Dispatch &amp; Accounting Details
+        <div className="p-3.5 space-y-2.5">
+          <div className="flex items-center justify-between border-b border-slate-100 pb-1.5">
+            <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              Dispatch Details
             </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <Field label="Source Warehouse *">
-                <Select
-                  value={warehouseId}
-                  onChange={handleWarehouseChange}
-                  options={warehouses.map((w) => ({
-                    label: `${w.name} (${w.code || "WH"})`,
-                    value: String(w.id),
-                  }))}
-                  placeholder="Select Warehouse"
-                />
-              </Field>
-
-              {/* Dispatch Destination: Customer vs Project */}
-              <div className="lg:col-span-2">
-                <div className="flex items-center justify-between mb-1">
-                  <label className="text-xs font-semibold text-slate-700">
-                    Dispatch Destination *
-                  </label>
-                  <div className="inline-flex p-0.5 bg-slate-200/80 rounded-lg text-[11px] font-medium">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setDestinationType("customer");
-                        setProjectId("");
-                      }}
-                      className={`px-2 py-0.5 rounded-md flex items-center gap-1 cursor-pointer ${
-                        destinationType === "customer"
-                          ? "bg-white text-blue-600 shadow-xs font-semibold"
-                          : "text-slate-600"
-                      }`}
-                    >
-                      <UserCheck size={11} /> Customer
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setDestinationType("project");
-                        setCustomerId("");
-                        setCustomerName("");
-                      }}
-                      className={`px-2 py-0.5 rounded-md flex items-center gap-1 cursor-pointer ${
-                        destinationType === "project"
-                          ? "bg-white text-indigo-600 shadow-xs font-semibold"
-                          : "text-slate-600"
-                      }`}
-                    >
-                      <FolderKanban size={11} /> Project
-                    </button>
-                  </div>
-                </div>
-
-                {destinationType === "customer" ? (
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-1.5">
-                      <div className="flex-1 min-w-0">
-                        {customerInputMode === "select" ? (
-                          <Select
-                            value={customerId}
-                            onChange={setCustomerId}
-                            options={[
-                              { label: "— Walk-in / Optional Customer —", value: "" },
-                              ...customers.map((c) => ({
-                                label: c.name,
-                                value: String(c.id),
-                              })),
-                            ]}
-                          />
-                        ) : (
-                          <TextInput
-                            value={customerName}
-                            onChange={setCustomerName}
-                            placeholder="Type customer name..."
-                          />
-                        )}
-                      </div>
-                      {customerInputMode === "select" && customerId && (
-                        <button
-                          type="button"
-                          onClick={() => setShowCustomerDetail(true)}
-                          className="w-9 h-9 rounded-md bg-blue-50 text-blue-600 flex items-center justify-center border border-blue-200"
-                        >
-                          <Info size={15} />
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (customerInputMode === "select") {
-                            setCustomerInputMode("manual");
-                            setCustomerId("");
-                          } else {
-                            setCustomerInputMode("select");
-                            setCustomerName("");
-                          }
-                        }}
-                        className="text-[11px] text-blue-600 hover:underline font-medium shrink-0 cursor-pointer"
-                      >
-                        {customerInputMode === "select" ? "Manual" : "Select"}
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  <Select
-                    value={projectId}
-                    onChange={setProjectId}
-                    options={projects.map((p) => ({
-                      label: `${p.name}${p.code ? ` (${p.code})` : ""}`,
-                      value: String(p.id),
-                    }))}
-                    placeholder="Select Target Project"
-                  />
-                )}
-              </div>
-
-              <Field label="Reference # (DO / Invoice)">
-                <TextInput
-                  value={referenceNumber}
-                  onChange={setReferenceNumber}
-                  placeholder="INV-2026-001"
-                />
-              </Field>
-
-              <Field label="GL Code">
-                <TextInput
-                  value={glCode}
-                  onChange={setGlCode}
-                  placeholder="e.g. GL-20012"
-                />
-              </Field>
-
-              <Field label="LC Number">
-                <TextInput
-                  value={lcNumber}
-                  onChange={setLcNumber}
-                  placeholder="e.g. LC-2026-889"
-                />
-              </Field>
-
-              <Field label="Batch Number">
-                <TextInput
-                  value={batchNumber}
-                  onChange={setBatchNumber}
-                  placeholder="e.g. BATCH-01"
-                />
-              </Field>
-            </div>
           </div>
 
-          {/* 2nd Line: Note and Attachment */}
-          <div className="pt-4 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Field label="Notes / Remarks">
+          {/* Row 1: Warehouse, Destination, Reference (12-column balanced row) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-end">
+            <Field label="Source Warehouse *" className="lg:col-span-3">
+              <Select
+                value={warehouseId}
+                onChange={handleWarehouseChange}
+                options={warehouses.map((w) => ({
+                  label: `${w.name} (${w.code || "WH"})`,
+                  value: String(w.id),
+                }))}
+                placeholder="Select Warehouse"
+              />
+            </Field>
+
+            {/* Dispatch Destination: Customer vs Project */}
+            <div className="lg:col-span-5 min-w-0">
+              <div className="flex items-center justify-between mb-1">
+                <label className="text-xs font-medium text-slate-600 truncate">
+                  Dispatch Destination *
+                </label>
+                <div className="inline-flex p-0.5 bg-slate-200/80 rounded-md text-[11px] font-medium">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDestinationType("customer");
+                      setProjectId("");
+                    }}
+                    className={`px-2 py-0.5 rounded flex items-center gap-1 cursor-pointer ${
+                      destinationType === "customer"
+                        ? "bg-white text-blue-600 shadow-xs font-semibold"
+                        : "text-slate-600"
+                    }`}
+                  >
+                    <UserCheck size={11} /> Customer
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDestinationType("project");
+                      setCustomerId("");
+                      setCustomerName("");
+                    }}
+                    className={`px-2 py-0.5 rounded flex items-center gap-1 cursor-pointer ${
+                      destinationType === "project"
+                        ? "bg-white text-indigo-600 shadow-xs font-semibold"
+                        : "text-slate-600"
+                    }`}
+                  >
+                    <FolderKanban size={11} /> Project
+                  </button>
+                </div>
+              </div>
+
+              {destinationType === "customer" ? (
+                <div className="flex items-center gap-1.5">
+                  <div className="flex-1 min-w-0">
+                    {customerInputMode === "select" ? (
+                      <Select
+                        value={customerId}
+                        onChange={setCustomerId}
+                        options={[
+                          { label: "— Walk-in / Optional Customer —", value: "" },
+                          ...customers.map((c) => ({
+                            label: c.name,
+                            value: String(c.id),
+                          })),
+                        ]}
+                      />
+                    ) : (
+                      <TextInput
+                        value={customerName}
+                        onChange={setCustomerName}
+                        placeholder="Type customer name..."
+                      />
+                    )}
+                  </div>
+                  {customerInputMode === "select" && customerId && (
+                    <button
+                      type="button"
+                      onClick={() => setShowCustomerDetail(true)}
+                      className="w-9 h-9 rounded-md bg-blue-50 text-blue-600 flex items-center justify-center border border-blue-200 shrink-0"
+                    >
+                      <Info size={15} />
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (customerInputMode === "select") {
+                        setCustomerInputMode("manual");
+                        setCustomerId("");
+                      } else {
+                        setCustomerInputMode("select");
+                        setCustomerName("");
+                      }
+                    }}
+                    className="text-[11px] text-blue-600 hover:underline font-medium shrink-0 cursor-pointer"
+                  >
+                    {customerInputMode === "select" ? "Manual" : "Select"}
+                  </button>
+                </div>
+              ) : (
+                <Select
+                  value={projectId}
+                  onChange={setProjectId}
+                  options={projects.map((p) => ({
+                    label: `${p.name}${p.code ? ` (${p.code})` : ""}`,
+                    value: String(p.id),
+                  }))}
+                  placeholder="Select Target Project"
+                />
+              )}
+            </div>
+
+            <Field label="Reference # (DO / Invoice)" className="lg:col-span-4">
+              <TextInput
+                value={referenceNumber}
+                onChange={setReferenceNumber}
+                placeholder="INV-2026-001"
+              />
+            </Field>
+          </div>
+
+          {/* Row 2: Notes & Attachment (12-column balanced row) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-end">
+            <Field label="Notes / Remarks" className="lg:col-span-6">
               <TextInput
                 value={note}
                 onChange={setNote}
@@ -544,12 +513,14 @@ export function NewStockOutPage() {
               />
             </Field>
 
-            <Field label="Attachment (Delivery Order / Gate Pass / Photo) — Optional">
+            <Field label="Attachment (DO / Gate Pass / Photo)" className="lg:col-span-6">
               <FileUploadField
+                compact
+                label=""
+                helperText=""
                 value={attachmentUrl}
                 onChange={setAttachmentUrl}
                 folder="stock-out"
-                helperText="PDF, PNG, JPG up to 25 MB"
               />
             </Field>
           </div>
