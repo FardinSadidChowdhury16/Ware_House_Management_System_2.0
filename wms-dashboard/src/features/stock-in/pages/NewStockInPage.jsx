@@ -328,10 +328,6 @@ export function NewStockInPage() {
             <ArrowLeft size={14} />
             Back to Stock In
           </button>
-          <div>
-            <h1 className="text-lg font-bold text-slate-900">New Stock In Request</h1>
-            <p className="text-xs text-slate-500">Receive stock into warehouse and submit to approval queue</p>
-          </div>
         </div>
 
         <div className="flex items-center gap-2.5">
@@ -342,12 +338,6 @@ export function NewStockInPage() {
             {isCreating ? "Submitting..." : "Submit for Approval"}
           </PrimaryButton>
         </div>
-      </div>
-
-      {/* Approval Notice */}
-      <div className="flex items-center gap-2 rounded-lg bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-800">
-        <Clock size={14} className="flex-shrink-0 text-amber-600" />
-        <span>This request will be sent to the approval queue. Inventory balances will update once approved.</span>
       </div>
 
       {/* Card 1: 1st Line Necessary Info & 2nd Line Note + Attachment */}
