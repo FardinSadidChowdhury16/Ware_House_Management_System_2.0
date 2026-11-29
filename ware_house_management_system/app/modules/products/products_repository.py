@@ -60,18 +60,21 @@ def enrich_variants_with_warehouses(
             elif barcode and barcode in barcode_to_id:
                 variant_map[barcode_to_id[barcode]].add(wh_name)
 
+    bulk_qty_map = {}
     if variant_ids:
         b_query = (
-            db.query(BulkWarehouseStock.variant_id, Warehouse.name)
+            db.query(BulkWarehouseStock.variant_id, Warehouse.name, BulkWarehouseStock.quantity)
             .join(Warehouse, BulkWarehouseStock.warehouse_id == Warehouse.id)
             .filter(BulkWarehouseStock.variant_id.in_(variant_ids), BulkWarehouseStock.quantity > 0)
         )
         if allowed_warehouse_ids is not None:
             b_query = b_query.filter(Warehouse.id.in_(allowed_warehouse_ids))
         b_stocks = b_query.all()
-        for var_id, wh_name in b_stocks:
+        for var_id, wh_name, b_qty in b_stocks:
             if var_id and var_id in variant_map and wh_name:
                 variant_map[var_id].add(wh_name)
+            if var_id and b_qty:
+                bulk_qty_map[var_id] = bulk_qty_map.get(var_id, 0) + int(b_qty or 0)
 
     for v in variants:
         whs = sorted(list(variant_map.get(v.id, set())))
@@ -79,6 +82,8 @@ def enrich_variants_with_warehouses(
         v.assigned_warehouses = whs
         v.is_stocked_in = len(whs) > 0
         v.stock_status = "stocked_in" if len(whs) > 0 else "not_stocked_in"
+        if bulk_qty_map.get(v.id, 0) > 0:
+            v.quantity = bulk_qty_map[v.id]
 
     # Enrich with Stock Movements (Stock In, Stock Out, etc.) and Service Tickets
     var_si_ids = {v.id: set() for v in variants if v.id}
