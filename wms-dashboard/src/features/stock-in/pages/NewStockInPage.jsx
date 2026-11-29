@@ -316,7 +316,7 @@ export function NewStockInPage() {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-3">
       {/* Top Page Header */}
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div className="flex items-center gap-3">
@@ -340,119 +340,122 @@ export function NewStockInPage() {
         </div>
       </div>
 
-      {/* Card 1: 1st Line Necessary Info & 2nd Line Note + Attachment */}
+      {/* Card 1: Compact Structured Receipt & Accounting Details */}
       <Card>
-        <div className="p-5 space-y-5">
-          {/* 1st Line: Necessary Info (including GL Code, LC Number, Batch Number) */}
-          <div>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">
+        <div className="p-3.5 space-y-2.5">
+          <div className="flex items-center justify-between border-b border-slate-100 pb-1.5">
+            <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
               Receipt &amp; Accounting Details
             </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <Field label="Destination Warehouse *">
-                <Select
-                  value={warehouseId}
-                  onChange={setWarehouseId}
-                  options={warehouses.map((w) => ({
-                    label: `${w.name} (${w.code || "WH"})`,
-                    value: String(w.id),
-                  }))}
-                  placeholder="Select Warehouse"
-                />
-              </Field>
-
-              <Field label="Supplier (Optional)">
-                <div className="flex items-center gap-1.5">
-                  <div className="flex-1 min-w-0">
-                    <Select
-                      value={supplierId}
-                      onChange={setSupplierId}
-                      options={[
-                        { label: "— No Supplier —", value: "" },
-                        ...suppliers.map((s) => ({
-                          label: s.name,
-                          value: String(s.id),
-                        })),
-                      ]}
-                    />
-                  </div>
-                  {supplierId && (
-                    <button
-                      type="button"
-                      title="View supplier details"
-                      onClick={() => setShowSupplierDetail(true)}
-                      className="flex-shrink-0 w-9 h-9 rounded-md bg-blue-50 text-blue-600 flex items-center justify-center hover:bg-blue-100 border border-blue-200"
-                    >
-                      <Info size={15} />
-                    </button>
-                  )}
-                </div>
-              </Field>
-
-              <Field label="Project Allocation (Optional)">
-                <Select
-                  value={projectId}
-                  onChange={setProjectId}
-                  options={[
-                    { label: "— General Stock (No Project) —", value: "" },
-                    ...projects.map((p) => ({
-                      label: `${p.name} (${p.code || "PRJ"})`,
-                      value: String(p.id),
-                    })),
-                  ]}
-                />
-              </Field>
-
-              <Field label="Reference # (PO / Chalan)">
-                <TextInput
-                  value={referenceNumber}
-                  onChange={setReferenceNumber}
-                  placeholder="PO-2026-001"
-                />
-              </Field>
-
-              <Field label="GL Code">
-                <TextInput
-                  value={glCode}
-                  onChange={setGlCode}
-                  placeholder="e.g. GL-10045"
-                />
-              </Field>
-
-              <Field label="LC Number">
-                <TextInput
-                  value={lcNumber}
-                  onChange={setLcNumber}
-                  placeholder="e.g. LC-2026-889"
-                />
-              </Field>
-
-              <Field label="Batch Number">
-                <TextInput
-                  value={batchNumber}
-                  onChange={setBatchNumber}
-                  placeholder="e.g. BATCH-01"
-                />
-              </Field>
-            </div>
           </div>
 
-          {/* 2nd Line: Note and Attachment */}
-          <div className="pt-4 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Field label="Notes / Remarks">
-              <TextInput
-                value={note}
-                onChange={setNote}
-                placeholder="Received at loading dock, batch details..."
+          {/* Row 1: Primary Receipt Info (4 balanced columns) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <Field label="Destination Warehouse *">
+              <Select
+                value={warehouseId}
+                onChange={setWarehouseId}
+                options={warehouses.map((w) => ({
+                  label: `${w.name} (${w.code || "WH"})`,
+                  value: String(w.id),
+                }))}
+                placeholder="Select Warehouse"
               />
             </Field>
 
-            <Field label="Attachment (Chalan / Purchase Order / Photo) — Optional">
+            <Field label="Supplier (Optional)">
+              <div className="flex items-center gap-1.5">
+                <div className="flex-1 min-w-0">
+                  <Select
+                    value={supplierId}
+                    onChange={setSupplierId}
+                    options={[
+                      { label: "— No Supplier —", value: "" },
+                      ...suppliers.map((s) => ({
+                        label: s.name,
+                        value: String(s.id),
+                      })),
+                    ]}
+                  />
+                </div>
+                {supplierId && (
+                  <button
+                    type="button"
+                    title="View supplier details"
+                    onClick={() => setShowSupplierDetail(true)}
+                    className="flex-shrink-0 w-9 h-9 rounded-md bg-blue-50 text-blue-600 flex items-center justify-center hover:bg-blue-100 border border-blue-200"
+                  >
+                    <Info size={15} />
+                  </button>
+                )}
+              </div>
+            </Field>
+
+            <Field label="Project Allocation (Optional)">
+              <Select
+                value={projectId}
+                onChange={setProjectId}
+                options={[
+                  { label: "— General Stock (No Project) —", value: "" },
+                  ...projects.map((p) => ({
+                    label: `${p.name} (${p.code || "PRJ"})`,
+                    value: String(p.id),
+                  })),
+                ]}
+              />
+            </Field>
+
+            <Field label="Reference # (PO / Chalan)">
+              <TextInput
+                value={referenceNumber}
+                onChange={setReferenceNumber}
+                placeholder="PO-2026-001"
+              />
+            </Field>
+          </div>
+
+          {/* Row 2: Accounting Codes, Notes & Attachment (12-column balanced row) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-end">
+            <Field label="GL Code" className="lg:col-span-2">
+              <TextInput
+                value={glCode}
+                onChange={setGlCode}
+                placeholder="GL-10045"
+              />
+            </Field>
+
+            <Field label="LC Number" className="lg:col-span-2">
+              <TextInput
+                value={lcNumber}
+                onChange={setLcNumber}
+                placeholder="LC-2026-889"
+              />
+            </Field>
+
+            <Field label="Batch Number" className="lg:col-span-2">
+              <TextInput
+                value={batchNumber}
+                onChange={setBatchNumber}
+                placeholder="BATCH-01"
+              />
+            </Field>
+
+            <Field label="Notes / Remarks" className="lg:col-span-3">
+              <TextInput
+                value={note}
+                onChange={setNote}
+                placeholder="Loading dock, remarks..."
+              />
+            </Field>
+
+            <Field label="Attachment (Chalan / PO / Photo)" className="lg:col-span-3">
               <FileUploadField
+                compact
+                label=""
+                helperText=""
                 value={attachmentUrl}
                 onChange={setAttachmentUrl}
                 folder="stock-in"
-                helperText="PDF, PNG, JPG up to 25 MB"
               />
             </Field>
           </div>
