@@ -909,7 +909,28 @@ class InventoryService:
         p_query = self.db.query(Product)
         if search:
             s_clean = f"%{search.strip()}%"
-            p_query = p_query.filter(or_(Product.name.ilike(s_clean), Product.product_code.ilike(s_clean)))
+            matched_pid_sets = set()
+            for (pid,) in self.db.query(ProductVariant.product_id).filter(
+                or_(ProductVariant.barcode.ilike(s_clean), ProductVariant.sku.ilike(s_clean))
+            ).distinct().all():
+                if pid:
+                    matched_pid_sets.add(pid)
+            for (pid,) in self.db.query(SerializedItem.product_id).filter(
+                or_(SerializedItem.barcode.ilike(s_clean), SerializedItem.serial_number.ilike(s_clean))
+            ).distinct().all():
+                if pid:
+                    matched_pid_sets.add(pid)
+            for (pid,) in self.db.query(StockMovement.product_id).filter(
+                StockMovement.gl_code.isnot(None),
+                StockMovement.gl_code.ilike(s_clean),
+            ).distinct().all():
+                if pid:
+                    matched_pid_sets.add(pid)
+
+            conds = [Product.name.ilike(s_clean), Product.product_code.ilike(s_clean)]
+            if matched_pid_sets:
+                conds.append(Product.id.in_(list(matched_pid_sets)))
+            p_query = p_query.filter(or_(*conds))
         if tracking_type and tracking_type.lower() != "all":
             p_query = p_query.filter(Product.tracking_type == tracking_type.lower())
         products = p_query.all()
@@ -1119,6 +1140,21 @@ class InventoryService:
             bulk_query = bulk_query.filter(BulkWarehouseStock.warehouse_id.in_(target_wh_ids))
         bulk_stocks = bulk_query.all()
 
+        # Collect GL codes per (product_id, warehouse_id) for search & display
+        gl_codes_map = {}
+        gl_q = self.db.query(
+            StockMovement.product_id,
+            StockMovement.to_warehouse_id,
+            StockMovement.from_warehouse_id,
+            StockMovement.gl_code,
+        ).filter(StockMovement.gl_code.isnot(None), StockMovement.gl_code != "")
+        if prod_map:
+            gl_q = gl_q.filter(StockMovement.product_id.in_(list(prod_map.keys())))
+        for pid, to_wid, from_wid, gl in gl_q.distinct().all():
+            for wid in (to_wid, from_wid):
+                if wid is not None:
+                    gl_codes_map.setdefault((pid, wid), set()).add(gl)
+
         grouped = {}
 
         def get_or_create_entry(pid, wid):
@@ -1159,6 +1195,7 @@ class InventoryService:
                     "closing_stock_qty": 0,
                     "variant_counts": {},
                     "serialized_items": [],
+                    "gl_codes": sorted(list(gl_codes_map.get(key, set()))),
                 }
             return grouped[key]
 

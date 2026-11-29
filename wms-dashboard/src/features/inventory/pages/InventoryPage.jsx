@@ -367,7 +367,7 @@ export function InventoryPage() {
       result = result.filter((item) => (item.in_stock_qty || 0) === 0);
     }
 
-    // Filter by search query across multiple fields (name, code, category, warehouse)
+    // Filter by search query across multiple fields (name, code, category, warehouse, barcode, GL code)
     if (search.trim()) {
       const q = search.trim().toLowerCase();
       result = result.filter(
@@ -376,7 +376,10 @@ export function InventoryPage() {
           (item.product_code && item.product_code.toLowerCase().includes(q)) ||
           (item.category_name && item.category_name.toLowerCase().includes(q)) ||
           (item.warehouse_name && item.warehouse_name.toLowerCase().includes(q)) ||
-          (item.warehouse_code && item.warehouse_code.toLowerCase().includes(q))
+          (item.warehouse_code && item.warehouse_code.toLowerCase().includes(q)) ||
+          (Array.isArray(item.barcodes) && item.barcodes.some((b) => b && b.toLowerCase().includes(q))) ||
+          (Array.isArray(item.gl_codes) && item.gl_codes.some((g) => g && g.toLowerCase().includes(q))) ||
+          (Array.isArray(item.item_names) && item.item_names.some((n) => n && n.toLowerCase().includes(q)))
       );
     }
 
@@ -461,7 +464,7 @@ export function InventoryPage() {
                 setSearch(val);
                 setCurrentPage(1);
               }}
-              placeholder="Search product, code, SKU..."
+              placeholder="Search product, code, barcode, GL code..."
             />
           </div>
 
