@@ -677,7 +677,21 @@ export function BarcodePage() {
                   min="1"
                   max="100"
                   value={quantity}
-                  onChange={(e) => setQuantity(Math.max(1, Math.min(100, parseInt(e.target.value) || 1)))}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    if (val === "") {
+                      setQuantity("");
+                    } else {
+                      const num = parseInt(val, 10);
+                      if (!isNaN(num)) {
+                        setQuantity(Math.min(100, Math.max(0, num)));
+                      }
+                    }
+                  }}
+                  onBlur={() => {
+                    const num = parseInt(quantity, 10);
+                    setQuantity(isNaN(num) || num < 1 ? 1 : Math.min(100, num));
+                  }}
                   className="w-28 border border-slate-200 rounded-md px-3 py-2 text-sm font-semibold text-slate-900 bg-white focus:outline-none focus:ring-1 focus:ring-slate-400"
                 />
                 <span className="text-xs text-slate-500 font-medium">Items</span>
