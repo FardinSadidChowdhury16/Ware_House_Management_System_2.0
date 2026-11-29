@@ -939,6 +939,24 @@ class InventoryService:
         variants = self.db.query(ProductVariant).all()
         var_map = {v.id: v for v in variants}
 
+        prod_barcodes_map = {}
+        for v in variants:
+            if v.product_id:
+                bset = prod_barcodes_map.setdefault(v.product_id, set())
+                if v.barcode:
+                    bset.add(v.barcode)
+                if v.sku:
+                    bset.add(v.sku)
+        if prod_map:
+            for s_pid, s_bc, s_sn in self.db.query(
+                SerializedItem.product_id, SerializedItem.barcode, SerializedItem.serial_number
+            ).filter(SerializedItem.product_id.in_(list(prod_map.keys()))).all():
+                bset = prod_barcodes_map.setdefault(s_pid, set())
+                if s_bc:
+                    bset.add(s_bc)
+                if s_sn:
+                    bset.add(s_sn)
+
         # Pure Stock In (Inbound supplier purchases, adjustments, returns, replacements)
         pure_inbound_types = [
             MovementType.PURCHASE_IN,
@@ -1195,6 +1213,7 @@ class InventoryService:
                     "closing_stock_qty": 0,
                     "variant_counts": {},
                     "serialized_items": [],
+                    "barcodes": sorted(list(prod_barcodes_map.get(p.id, set()))),
                     "gl_codes": sorted(list(gl_codes_map.get(key, set()))),
                 }
             return grouped[key]
