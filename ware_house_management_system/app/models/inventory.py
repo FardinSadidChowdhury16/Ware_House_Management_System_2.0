@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Text, ForeignKey, DateTime, Enum, Date, UniqueConstraint, Boolean, func
+from sqlalchemy import Column, Integer, String, Text, ForeignKey, DateTime, Enum, Date, UniqueConstraint, Boolean, Numeric, func
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import relationship
 from app.core.database import Base
@@ -127,6 +127,7 @@ class StockMovement(Base):
     product_item_id = Column(Integer, ForeignKey("serialized_items.id", ondelete="CASCADE"), nullable=True, index=True)
     movement_type = Column(Enum(MovementType, name="movement_type_enum"), nullable=False)
     quantity = Column(Integer, nullable=False, default=1)
+    unit_price = Column(Numeric(12, 2), nullable=True)
     from_warehouse_id = Column(Integer, ForeignKey("warehouses.id", ondelete="SET NULL"), nullable=True, index=True)
     to_warehouse_id = Column(Integer, ForeignKey("warehouses.id", ondelete="SET NULL"), nullable=True, index=True)
     supplier_id = Column(Integer, ForeignKey("suppliers.id", ondelete="SET NULL"), nullable=True, index=True)

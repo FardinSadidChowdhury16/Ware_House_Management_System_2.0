@@ -121,3 +121,11 @@ def init_db(db: Session) -> None:
         admin_user.role_id = admin_role.id
 
     db.commit()
+
+    # Ensure new columns exist on existing databases
+    try:
+        from sqlalchemy import text
+        db.execute(text("ALTER TABLE stock_movements ADD COLUMN IF NOT EXISTS unit_price NUMERIC(12, 2)"))
+        db.commit()
+    except Exception:
+        db.rollback()

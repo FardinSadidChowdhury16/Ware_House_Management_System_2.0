@@ -190,6 +190,7 @@ export function NewStockInPage() {
         variant_name: res.variant_name,
         tracking_type: trackingType,
         quantity: 1,
+        cost_price: res.cost_price ?? 0,
       };
 
       if (trackingType === "bulk") {
@@ -252,6 +253,12 @@ export function NewStockInPage() {
     );
   };
 
+  const handleCostPriceChange = (id, val) => {
+    setItems((prev) =>
+      prev.map((it) => (it.id === id ? { ...it, cost_price: val } : it))
+    );
+  };
+
   const handleSubmit = async (e) => {
     if (e) e.preventDefault();
     if (!warehouseId) {
@@ -282,6 +289,10 @@ export function NewStockInPage() {
         product_id: Number(item.product_id),
         variant_id: item.variant_id ? Number(item.variant_id) : undefined,
         quantity: item.tracking_type === "serialized" ? 1 : Math.max(1, Number(item.quantity) || 1),
+        cost_price:
+          item.cost_price !== "" && item.cost_price !== undefined && item.cost_price !== null
+            ? Math.max(0, Number(item.cost_price) || 0)
+            : undefined,
         serial_numbers: item.tracking_type === "serialized" && bCode ? [bCode] : undefined,
       });
     }
@@ -609,6 +620,7 @@ export function NewStockInPage() {
                       <Th>Item / Variant</Th>
                       <Th>Barcode / Serial</Th>
                       <Th className="text-right w-32">Quantity</Th>
+                      <Th className="text-right w-36">Buy Value</Th>
                       <Th className="text-right w-28">Action</Th>
                     </tr>
                   </thead>
@@ -658,6 +670,17 @@ export function NewStockInPage() {
                           )}
                         </Td>
                         <Td className="text-right">
+                          <input
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            value={item.cost_price ?? ""}
+                            onChange={(e) => handleCostPriceChange(item.id, e.target.value)}
+                            placeholder="0.00"
+                            className="w-28 px-2 py-1 text-right text-sm font-semibold text-slate-900 bg-white border border-slate-300 rounded font-mono focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                          />
+                        </Td>
+                        <Td className="text-right">
                           <button
                             type="button"
                             onClick={() => handleRemoveItem(item.id)}
@@ -678,6 +701,14 @@ export function NewStockInPage() {
                       </td>
                       <td className="py-2.5 px-4 text-right font-mono text-emerald-700">
                         {items.reduce((acc, it) => acc + (Number(it.quantity) || 0), 0)} units
+                      </td>
+                      <td className="py-2.5 px-4 text-right font-mono text-slate-900">
+                        {items
+                          .reduce(
+                            (acc, it) => acc + (Number(it.cost_price) || 0) * (Number(it.quantity) || 1),
+                            0
+                          )
+                          .toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </td>
                       <td />
                     </tr>

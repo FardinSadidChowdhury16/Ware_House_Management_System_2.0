@@ -64,6 +64,7 @@ class StockMovementCreate(BaseModel):
     product_item_id: Optional[int] = None
     movement_type: MovementType
     quantity: int = 1
+    unit_price: Optional[float] = None
     from_warehouse_id: Optional[int] = None
     to_warehouse_id: Optional[int] = None
     supplier_id: Optional[int] = None
@@ -92,6 +93,7 @@ class StockInLineItem(BaseModel):
     product_id: int
     variant_id: Optional[int] = None
     quantity: int = 1
+    cost_price: Optional[float] = None
     serial_numbers: Optional[List[str]] = None  # for serialized products
     warranty_start: Optional[date] = None
     warranty_end: Optional[date] = None

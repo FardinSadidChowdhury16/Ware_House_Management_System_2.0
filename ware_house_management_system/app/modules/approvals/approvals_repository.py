@@ -296,7 +296,8 @@ class ApprovalsRepository:
                     item_dict["variant_name"] = variant.name
                     item_dict["item_name"] = variant.name or variant.sku or (product.name if product else None)
                     item_dict["barcode"] = item_dict.get("barcode") or variant.barcode
-                    item_dict["cost_price"] = float(variant.cost_price) if variant.cost_price is not None else 0.0
+                    if item_dict.get("cost_price") is None:
+                        item_dict["cost_price"] = float(variant.cost_price) if variant.cost_price is not None else 0.0
                     item_dict["selling_price"] = float(variant.selling_price) if variant.selling_price is not None else 0.0
                 else:
                     item_dict["item_name"] = item_dict.get("variant_name") or item_dict.get("variant_sku") or (product.name if product else "Standard Item")

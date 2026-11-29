@@ -414,7 +414,17 @@ class InventoryRepository:
                     category_name = product.category.name
 
             unit_price = 0.0
-            if variant and variant.selling_price is not None:
+            if getattr(m, "unit_price", None) is not None:
+                unit_price = float(m.unit_price)
+            elif m.movement_type in (MovementType.PURCHASE_IN, MovementType.RETURN_IN, MovementType.ADJUSTMENT_IN, MovementType.TRANSFER_IN, MovementType.SERVICE_IN, MovementType.REPLACE_IN):
+                if variant and variant.cost_price is not None:
+                    unit_price = float(variant.cost_price)
+                elif product and getattr(product, "variants", None):
+                    for pv in product.variants:
+                        if pv.cost_price is not None:
+                            unit_price = float(pv.cost_price)
+                            break
+            elif variant and variant.selling_price is not None:
                 unit_price = float(variant.selling_price)
             elif product and getattr(product, "variants", None):
                 for pv in product.variants:

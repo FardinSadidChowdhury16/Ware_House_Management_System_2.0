@@ -469,6 +469,7 @@ def barcode_lookup(
             "variant_sku": variant.sku,
             "variant_name": variant.name,
             "barcode": variant.barcode or barcode_clean,
+            "cost_price": float(variant.cost_price) if variant.cost_price is not None else 0.0,
             "available_stock": _get_stock(product.id, variant.id, is_ser) if product else 0,
         }
 
@@ -493,6 +494,7 @@ def barcode_lookup(
             "variant_sku": first_variant.sku if first_variant else None,
             "variant_name": first_variant.name if first_variant else None,
             "barcode": (first_variant.barcode if first_variant else None) or barcode_clean,
+            "cost_price": float(first_variant.cost_price) if (first_variant and first_variant.cost_price is not None) else 0.0,
             "available_stock": _get_stock(product.id, v_id, is_ser),
         }
 
