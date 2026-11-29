@@ -775,8 +775,8 @@ export function NewStockOutPage() {
                       <td colSpan={7} className="py-2.5 px-4">
                         Total Products: {items.length}
                       </td>
-                      <td className="py-2.5 px-4 text-right font-mono text-rose-700">
-                        -{items.reduce((acc, it) => acc + (Number(it.quantity) || 0), 0)} units
+                      <td className="py-2.5 px-4 text-right font-mono text-slate-900">
+                        {items.reduce((acc, it) => acc + (Number(it.quantity) || 0), 0)} units
                       </td>
                       <td />
                     </tr>
