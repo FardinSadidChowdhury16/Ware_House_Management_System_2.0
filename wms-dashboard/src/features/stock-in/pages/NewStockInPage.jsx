@@ -122,11 +122,6 @@ export function NewStockInPage() {
   const [scanError, setScanError] = useState("");
   const scanInputRef = useRef(null);
 
-  // Mandatory quantity prompt when scanning a Bulk item
-  const [pendingBulkItem, setPendingBulkItem] = useState(null);
-  const [pendingBulkQty, setPendingBulkQty] = useState("");
-  const bulkQtyInputRef = useRef(null);
-
   const [items, setItems] = useState([]);
 
   useEffect(() => {
@@ -193,14 +188,6 @@ export function NewStockInPage() {
         cost_price: res.cost_price ?? 0,
       };
 
-      if (trackingType === "bulk") {
-        setPendingBulkItem(newItem);
-        setPendingBulkQty("");
-        setScanInput("");
-        setTimeout(() => bulkQtyInputRef.current?.focus(), 50);
-        return;
-      }
-
       setItems((prev) => [...prev, newItem]);
       setScanInput("");
       scanInputRef.current?.focus();
@@ -218,29 +205,6 @@ export function NewStockInPage() {
     } finally {
       setScanLoading(false);
     }
-  };
-
-  const handleConfirmBulkItem = () => {
-    if (!pendingBulkItem) return;
-    const qty = Number(pendingBulkQty);
-    if (!pendingBulkQty || isNaN(qty) || qty <= 0) {
-      showToast({
-        title: "Quantity Required",
-        message: `Please enter a valid quantity (> 0) for bulk product "${pendingBulkItem.product_name}".`,
-        type: "error",
-      });
-      bulkQtyInputRef.current?.focus();
-      return;
-    }
-    setItems((prev) => [...prev, { ...pendingBulkItem, quantity: qty }]);
-    showToast({
-      title: "Bulk Product Added",
-      message: `${pendingBulkItem.product_code ? `[${pendingBulkItem.product_code}] ` : ""}${pendingBulkItem.product_name} (${qty} units) added.`,
-      type: "success",
-    });
-    setPendingBulkItem(null);
-    setPendingBulkQty("");
-    setTimeout(() => scanInputRef.current?.focus(), 50);
   };
 
   const handleRemoveItem = (id) => {
@@ -535,65 +499,6 @@ export function NewStockInPage() {
               <div className="flex items-center gap-1.5 text-xs text-rose-700 bg-rose-50 p-2 rounded border border-rose-200 font-medium">
                 <AlertCircle size={14} className="shrink-0" />
                 <span>{scanError}</span>
-              </div>
-            )}
-
-            {/* Mandatory Bulk Quantity Prompt */}
-            {pendingBulkItem && (
-              <div className="p-3.5 rounded-lg border-2 border-blue-400 bg-blue-50/90 flex items-center justify-between gap-3 flex-wrap shadow-xs">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <Package size={18} className="text-blue-600 shrink-0" />
-                  <div className="text-xs">
-                    <div className="font-bold text-blue-950 flex items-center gap-1.5 flex-wrap">
-                      <span>Bulk Product Scanned — Enter Quantity:</span>
-                      {pendingBulkItem.product_code && (
-                        <span className="font-mono px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 border border-indigo-200">
-                          {pendingBulkItem.product_code}
-                        </span>
-                      )}
-                      <span>{pendingBulkItem.product_name}</span>
-                    </div>
-                    <span className="text-blue-700 font-mono text-[11px]">
-                      {pendingBulkItem.variant_name || pendingBulkItem.variant_sku || "Standard"} • Barcode: {pendingBulkItem.barcode}
-                    </span>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <label className="text-xs font-bold text-blue-900">Qty *:</label>
-                  <input
-                    ref={bulkQtyInputRef}
-                    type="number"
-                    min="1"
-                    value={pendingBulkQty}
-                    onChange={(e) => setPendingBulkQty(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        e.preventDefault();
-                        handleConfirmBulkItem();
-                      }
-                    }}
-                    placeholder="Enter qty..."
-                    className="w-28 px-2.5 py-1.5 text-sm font-bold text-slate-900 bg-white border-2 border-blue-400 rounded-lg font-mono focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                  <button
-                    type="button"
-                    onClick={handleConfirmBulkItem}
-                    className="px-3.5 py-1.5 rounded-lg text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 transition-colors cursor-pointer"
-                  >
-                    Confirm &amp; Add
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setPendingBulkItem(null);
-                      setPendingBulkQty("");
-                      scanInputRef.current?.focus();
-                    }}
-                    className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-800 bg-white border border-slate-200 cursor-pointer"
-                  >
-                    Cancel
-                  </button>
-                </div>
               </div>
             )}
           </div>
