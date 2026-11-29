@@ -22,6 +22,8 @@ import {
   Badge,
   Modal,
   FileUploadField,
+  Th,
+  Td,
   useToast,
 } from "../../../components/ui/index.js";
 import { Field } from "../../../components/ui/Field.jsx";
@@ -635,143 +637,152 @@ export function NewStockOutPage() {
             )}
           </div>
 
-          {/* Product List */}
+          {/* Product Details Table */}
           {items.length === 0 ? (
             <div className="py-10 text-center border border-dashed border-slate-200 rounded-xl bg-slate-50/40">
               <ScanLine size={32} className="mx-auto text-slate-300 mb-2" />
               <p className="text-sm font-semibold text-slate-600">No items scanned yet</p>
               <p className="text-xs text-slate-400 mt-0.5">
-                Use the barcode scanner input above to add products to your Stock Out list.
+                Use the barcode scanner input above to add products to your Stock Out table.
               </p>
             </div>
           ) : (
-            <div className="space-y-2.5">
-              {items.map((item, idx) => {
-                const isCrossProject = Boolean(
-                  item.allocated_project_id &&
-                    (destinationType === "customer" ||
-                      (destinationType === "project" &&
-                        projectId &&
-                        String(item.allocated_project_id) !== String(projectId)))
-                );
-                const avail = item.available_stock ?? 0;
+            <div className="border border-slate-200 rounded-xl overflow-hidden bg-white">
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead>
+                    <tr>
+                      <Th className="w-12">#</Th>
+                      <Th className="w-28">Product Code</Th>
+                      <Th>Product Name</Th>
+                      <Th>Tracking</Th>
+                      <Th>Item / Variant</Th>
+                      <Th>Barcode / Serial</Th>
+                      <Th className="text-right">Available</Th>
+                      <Th className="text-right w-32">Dispatch Qty</Th>
+                      <Th className="text-right w-28">Action</Th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {items.map((item, idx) => {
+                      const isCrossProject = Boolean(
+                        item.allocated_project_id &&
+                          (destinationType === "customer" ||
+                            (destinationType === "project" &&
+                              projectId &&
+                              String(item.allocated_project_id) !== String(projectId)))
+                      );
+                      const avail = item.available_stock ?? 0;
 
-                return (
-                  <div
-                    key={item.id}
-                    className={`p-3.5 bg-white rounded-xl border shadow-xs space-y-2.5 transition-colors ${
-                      isCrossProject
-                        ? "border-rose-300 ring-1 ring-rose-200"
-                        : avail <= 0
-                        ? "border-rose-200 bg-rose-50/30"
-                        : "border-slate-200 hover:border-blue-200"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-4 flex-wrap">
-                      <div className="flex items-center gap-3 min-w-0 flex-1">
-                        <div
-                          className={`w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs shrink-0 ${
-                            avail <= 0
-                              ? "bg-rose-100 text-rose-700"
-                              : isCrossProject
-                              ? "bg-amber-100 text-amber-800"
-                              : "bg-emerald-100 text-emerald-700"
-                          }`}
+                      return (
+                        <tr
+                          key={item.id}
+                          className={
+                            isCrossProject
+                              ? "bg-rose-50/50 hover:bg-rose-50/80"
+                              : avail <= 0
+                              ? "bg-rose-50/30"
+                              : "hover:bg-slate-50/70"
+                          }
                         >
-                          {avail <= 0 || isCrossProject ? <AlertCircle size={14} /> : <Check size={14} />}
-                        </div>
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className="text-xs font-mono text-slate-400">#{idx + 1}</span>
-                            {item.product_code && (
-                              <span className="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">
-                                {item.product_code}
-                              </span>
-                            )}
-                            <span className="font-semibold text-slate-900 text-sm">
-                              {item.product_name}
+                          <Td mono className="text-xs text-slate-400">
+                            {idx + 1}
+                          </Td>
+                          <Td>
+                            <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 inline-block">
+                              {item.product_code || "—"}
                             </span>
+                          </Td>
+                          <Td>
+                            <div className="font-semibold text-slate-900 text-sm">
+                              {item.product_name}
+                            </div>
+                            {isCrossProject && (
+                              <div className="inline-flex items-center gap-1 text-[10px] font-bold text-rose-700 bg-rose-100 border border-rose-300 px-1.5 py-0.5 rounded mt-1">
+                                <AlertCircle size={11} className="shrink-0" />
+                                Reallocated from: {item.allocated_project_name}
+                              </div>
+                            )}
+                          </Td>
+                          <Td>
                             <Badge color={item.tracking_type === "serialized" ? "blue" : "emerald"}>
                               {item.tracking_type === "serialized" ? "Serialized" : "Bulk"}
                             </Badge>
+                          </Td>
+                          <Td className="text-xs text-slate-700">
+                            <div className="font-medium">{item.variant_name || "Standard"}</div>
+                            {item.variant_sku && (
+                              <div className="text-[11px] font-mono text-slate-400">SKU: {item.variant_sku}</div>
+                            )}
+                          </Td>
+                          <Td mono className="text-xs text-slate-700">
+                            {item.serial_number ? (
+                              <span className="font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-1.5 py-0.5 rounded">
+                                SN: {item.serial_number}
+                              </span>
+                            ) : (
+                              item.barcode || "—"
+                            )}
+                          </Td>
+                          <Td className="text-right">
                             <span
-                              className={`text-[11px] font-semibold px-2 py-0.5 rounded ${
+                              className={`text-xs font-mono font-semibold px-2 py-0.5 rounded-full border ${
                                 avail > 0
-                                  ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
-                                  : "bg-rose-100 text-rose-700 border border-rose-200"
+                                  ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                  : "bg-rose-100 text-rose-700 border-rose-200"
                               }`}
                             >
-                              Available: {avail} units
+                              {avail} units
                             </span>
-                          </div>
-                          <div className="text-xs text-slate-500 font-mono flex items-center gap-3 mt-1 flex-wrap">
-                            {item.variant_sku && (
-                              <span>SKU: <strong className="text-slate-700">{item.variant_sku}</strong></span>
-                            )}
-                            {item.variant_name && (
-                              <span>Item: <strong className="text-slate-800">{item.variant_name}</strong></span>
-                            )}
-                            {item.barcode && (
-                              <span>Barcode: <strong className="text-slate-800">{item.barcode}</strong></span>
-                            )}
-                            {item.serial_number && (
-                              <span>
-                                SN: <strong className="text-blue-700">{item.serial_number}</strong>
+                          </Td>
+                          <Td className="text-right">
+                            {item.tracking_type === "bulk" ? (
+                              <input
+                                type="number"
+                                min="1"
+                                max={avail || undefined}
+                                value={item.quantity}
+                                onChange={(e) => handleQuantityChange(item.id, e.target.value)}
+                                className={`w-20 px-2 py-1 text-right text-sm font-bold rounded border font-mono ${
+                                  Number(item.quantity) > avail || avail <= 0
+                                    ? "border-rose-400 text-rose-700 bg-rose-50"
+                                    : "border-slate-300 text-slate-900 bg-white focus:border-blue-500"
+                                }`}
+                              />
+                            ) : (
+                              <span className="font-mono font-bold text-xs text-blue-700 bg-blue-50 border border-blue-200 px-2 py-1 rounded">
+                                1 unit
                               </span>
                             )}
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Right Side: Quantity + Remove Button */}
-                      <div className="flex items-center gap-3 shrink-0">
-                        {item.tracking_type === "bulk" ? (
-                          <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 px-2.5 py-1.5 rounded-lg">
-                            <label className="text-xs font-semibold text-slate-600">Qty:</label>
-                            <input
-                              type="number"
-                              min="1"
-                              max={avail || undefined}
-                              value={item.quantity}
-                              onChange={(e) => handleQuantityChange(item.id, e.target.value)}
-                              className={`w-20 px-2 py-1 text-sm font-bold rounded border font-mono ${
-                                Number(item.quantity) > avail || avail <= 0
-                                  ? "border-rose-400 text-rose-700 bg-rose-50"
-                                  : "border-slate-300 text-slate-900 bg-white focus:border-blue-500"
-                              }`}
-                            />
-                          </div>
-                        ) : (
-                          <span className="text-xs font-mono font-bold text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-1.5 rounded-lg">
-                            1 unit
-                          </span>
-                        )}
-
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveItem(item.id)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-600 hover:text-rose-800 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-colors cursor-pointer"
-                          title="Remove item"
-                        >
-                          <Trash2 size={13} />
-                          Remove
-                        </button>
-                      </div>
-                    </div>
-
-                    {isCrossProject && (
-                      <div className="flex items-center gap-2 text-xs text-rose-800 bg-rose-50 p-2.5 rounded-lg border border-rose-300 font-medium">
-                        <AlertCircle size={15} className="shrink-0 text-rose-600" />
-                        <span>
-                          <strong>Cross-Project Reallocation:</strong> Originally earmarked for{" "}
-                          <strong>{item.allocated_project_name}</strong>
-                          {item.allocated_project_code ? ` (${item.allocated_project_code})` : ""}.
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
+                          </Td>
+                          <Td className="text-right">
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveItem(item.id)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold text-rose-600 hover:text-rose-800 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-colors cursor-pointer"
+                              title="Remove item"
+                            >
+                              <Trash2 size={12} />
+                              Remove
+                            </button>
+                          </Td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                  <tfoot className="bg-slate-50 border-t border-slate-200 text-xs font-bold text-slate-700">
+                    <tr>
+                      <td colSpan={7} className="py-2.5 px-4">
+                        Total Products: {items.length}
+                      </td>
+                      <td className="py-2.5 px-4 text-right font-mono text-rose-700">
+                        -{items.reduce((acc, it) => acc + (Number(it.quantity) || 0), 0)} units
+                      </td>
+                      <td />
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
             </div>
           )}
         </div>

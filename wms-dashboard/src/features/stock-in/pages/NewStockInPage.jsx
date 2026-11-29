@@ -20,6 +20,8 @@ import {
   Badge,
   Modal,
   FileUploadField,
+  Th,
+  Td,
   useToast,
 } from "../../../components/ui/index.js";
 import { Field } from "../../../components/ui/Field.jsx";
@@ -120,6 +122,11 @@ export function NewStockInPage() {
   const [scanError, setScanError] = useState("");
   const scanInputRef = useRef(null);
 
+  // Mandatory quantity prompt when scanning a Bulk item
+  const [pendingBulkItem, setPendingBulkItem] = useState(null);
+  const [pendingBulkQty, setPendingBulkQty] = useState("");
+  const bulkQtyInputRef = useRef(null);
+
   const [items, setItems] = useState([]);
 
   useEffect(() => {
@@ -171,6 +178,7 @@ export function NewStockInPage() {
         return;
       }
 
+      const trackingType = res.tracking_type || "bulk";
       const newItem = {
         id: Date.now() + Math.random(),
         barcode: res.barcode || code,
@@ -180,9 +188,17 @@ export function NewStockInPage() {
         variant_id: res.variant_id,
         variant_sku: res.variant_sku,
         variant_name: res.variant_name,
-        tracking_type: res.tracking_type || "bulk",
+        tracking_type: trackingType,
         quantity: 1,
       };
+
+      if (trackingType === "bulk") {
+        setPendingBulkItem(newItem);
+        setPendingBulkQty("");
+        setScanInput("");
+        setTimeout(() => bulkQtyInputRef.current?.focus(), 50);
+        return;
+      }
 
       setItems((prev) => [...prev, newItem]);
       setScanInput("");
@@ -201,6 +217,29 @@ export function NewStockInPage() {
     } finally {
       setScanLoading(false);
     }
+  };
+
+  const handleConfirmBulkItem = () => {
+    if (!pendingBulkItem) return;
+    const qty = Number(pendingBulkQty);
+    if (!pendingBulkQty || isNaN(qty) || qty <= 0) {
+      showToast({
+        title: "Quantity Required",
+        message: `Please enter a valid quantity (> 0) for bulk product "${pendingBulkItem.product_name}".`,
+        type: "error",
+      });
+      bulkQtyInputRef.current?.focus();
+      return;
+    }
+    setItems((prev) => [...prev, { ...pendingBulkItem, quantity: qty }]);
+    showToast({
+      title: "Bulk Product Added",
+      message: `${pendingBulkItem.product_code ? `[${pendingBulkItem.product_code}] ` : ""}${pendingBulkItem.product_name} (${qty} units) added.`,
+      type: "success",
+    });
+    setPendingBulkItem(null);
+    setPendingBulkQty("");
+    setTimeout(() => scanInputRef.current?.focus(), 50);
   };
 
   const handleRemoveItem = (id) => {
@@ -509,88 +548,164 @@ export function NewStockInPage() {
                 <span>{scanError}</span>
               </div>
             )}
+
+            {/* Mandatory Bulk Quantity Prompt */}
+            {pendingBulkItem && (
+              <div className="p-3.5 rounded-lg border-2 border-blue-400 bg-blue-50/90 flex items-center justify-between gap-3 flex-wrap shadow-xs">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <Package size={18} className="text-blue-600 shrink-0" />
+                  <div className="text-xs">
+                    <div className="font-bold text-blue-950 flex items-center gap-1.5 flex-wrap">
+                      <span>Bulk Product Scanned — Enter Quantity:</span>
+                      {pendingBulkItem.product_code && (
+                        <span className="font-mono px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 border border-indigo-200">
+                          {pendingBulkItem.product_code}
+                        </span>
+                      )}
+                      <span>{pendingBulkItem.product_name}</span>
+                    </div>
+                    <span className="text-blue-700 font-mono text-[11px]">
+                      {pendingBulkItem.variant_name || pendingBulkItem.variant_sku || "Standard"} • Barcode: {pendingBulkItem.barcode}
+                    </span>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <label className="text-xs font-bold text-blue-900">Qty *:</label>
+                  <input
+                    ref={bulkQtyInputRef}
+                    type="number"
+                    min="1"
+                    value={pendingBulkQty}
+                    onChange={(e) => setPendingBulkQty(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        handleConfirmBulkItem();
+                      }
+                    }}
+                    placeholder="Enter qty..."
+                    className="w-28 px-2.5 py-1.5 text-sm font-bold text-slate-900 bg-white border-2 border-blue-400 rounded-lg font-mono focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleConfirmBulkItem}
+                    className="px-3.5 py-1.5 rounded-lg text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 transition-colors cursor-pointer"
+                  >
+                    Confirm &amp; Add
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPendingBulkItem(null);
+                      setPendingBulkQty("");
+                      scanInputRef.current?.focus();
+                    }}
+                    className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-800 bg-white border border-slate-200 cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
 
-          {/* Product List */}
+          {/* Product Details Table */}
           {items.length === 0 ? (
             <div className="py-10 text-center border border-dashed border-slate-200 rounded-xl bg-slate-50/40">
               <ScanLine size={32} className="mx-auto text-slate-300 mb-2" />
               <p className="text-sm font-semibold text-slate-600">No items scanned yet</p>
               <p className="text-xs text-slate-400 mt-0.5">
-                Use the barcode scanner input above to add products to your Stock In list.
+                Use the barcode scanner input above to add products to your Stock In table.
               </p>
             </div>
           ) : (
-            <div className="space-y-2.5">
-              {items.map((item, idx) => (
-                <div
-                  key={item.id}
-                  className="p-3.5 bg-white border border-slate-200 rounded-xl shadow-xs flex items-center justify-between gap-4 flex-wrap hover:border-blue-200 transition-colors"
-                >
-                  <div className="flex items-center gap-3 min-w-0 flex-1">
-                    <div className="w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs shrink-0">
-                      <Check size={14} />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-xs font-mono text-slate-400">#{idx + 1}</span>
-                        {item.product_code && (
-                          <span className="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">
-                            {item.product_code}
+            <div className="border border-slate-200 rounded-xl overflow-hidden bg-white">
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead>
+                    <tr>
+                      <Th className="w-12">#</Th>
+                      <Th className="w-28">Product Code</Th>
+                      <Th>Product Name</Th>
+                      <Th>Tracking</Th>
+                      <Th>Item / Variant</Th>
+                      <Th>Barcode / Serial</Th>
+                      <Th className="text-right w-32">Quantity</Th>
+                      <Th className="text-right w-28">Action</Th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {items.map((item, idx) => (
+                      <tr key={item.id} className="hover:bg-slate-50/70">
+                        <Td mono className="text-xs text-slate-400">
+                          {idx + 1}
+                        </Td>
+                        <Td>
+                          <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 inline-block">
+                            {item.product_code || "—"}
                           </span>
-                        )}
-                        <span className="font-semibold text-slate-900 text-sm">
-                          {item.product_name}
-                        </span>
-                        <Badge color={item.tracking_type === "serialized" ? "blue" : "emerald"}>
-                          {item.tracking_type === "serialized" ? "Serialized" : "Bulk"}
-                        </Badge>
-                      </div>
-                      <div className="text-xs text-slate-500 font-mono flex items-center gap-3 mt-1 flex-wrap">
-                        {item.variant_sku && (
-                          <span>SKU: <strong className="text-slate-700">{item.variant_sku}</strong></span>
-                        )}
-                        {item.variant_name && (
-                          <span>Item: <strong className="text-slate-800">{item.variant_name}</strong></span>
-                        )}
-                        {item.barcode && (
-                          <span>Barcode: <strong className="text-slate-800">{item.barcode}</strong></span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Right Side: Quantity + Remove Button */}
-                  <div className="flex items-center gap-3 shrink-0">
-                    {item.tracking_type === "bulk" ? (
-                      <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 px-2.5 py-1.5 rounded-lg">
-                        <label className="text-xs font-semibold text-slate-600">Qty:</label>
-                        <input
-                          type="number"
-                          min="1"
-                          value={item.quantity}
-                          onChange={(e) => handleQuantityChange(item.id, e.target.value)}
-                          className="w-20 px-2 py-1 text-sm font-bold text-slate-900 bg-white border border-slate-300 rounded font-mono focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
-                        />
-                      </div>
-                    ) : (
-                      <span className="text-xs font-mono font-bold text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-1.5 rounded-lg">
-                        1 unit
-                      </span>
-                    )}
-
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveItem(item.id)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-600 hover:text-rose-800 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-colors cursor-pointer"
-                      title="Remove item"
-                    >
-                      <Trash2 size={13} />
-                      Remove
-                    </button>
-                  </div>
-                </div>
-              ))}
+                        </Td>
+                        <Td>
+                          <span className="font-semibold text-slate-900 text-sm">
+                            {item.product_name}
+                          </span>
+                        </Td>
+                        <Td>
+                          <Badge color={item.tracking_type === "serialized" ? "blue" : "emerald"}>
+                            {item.tracking_type === "serialized" ? "Serialized" : "Bulk"}
+                          </Badge>
+                        </Td>
+                        <Td className="text-xs text-slate-700">
+                          <div className="font-medium">{item.variant_name || "Standard"}</div>
+                          {item.variant_sku && (
+                            <div className="text-[11px] font-mono text-slate-400">SKU: {item.variant_sku}</div>
+                          )}
+                        </Td>
+                        <Td mono className="text-xs text-slate-700">
+                          {item.barcode || "—"}
+                        </Td>
+                        <Td className="text-right">
+                          {item.tracking_type === "bulk" ? (
+                            <input
+                              type="number"
+                              min="1"
+                              value={item.quantity}
+                              onChange={(e) => handleQuantityChange(item.id, e.target.value)}
+                              className="w-20 px-2 py-1 text-right text-sm font-bold text-slate-900 bg-white border border-slate-300 rounded font-mono focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                            />
+                          ) : (
+                            <span className="font-mono font-bold text-xs text-blue-700 bg-blue-50 border border-blue-200 px-2 py-1 rounded">
+                              1 unit
+                            </span>
+                          )}
+                        </Td>
+                        <Td className="text-right">
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveItem(item.id)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold text-rose-600 hover:text-rose-800 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-colors cursor-pointer"
+                            title="Remove item"
+                          >
+                            <Trash2 size={12} />
+                            Remove
+                          </button>
+                        </Td>
+                      </tr>
+                    ))}
+                  </tbody>
+                  <tfoot className="bg-slate-50 border-t border-slate-200 text-xs font-bold text-slate-700">
+                    <tr>
+                      <td colSpan={6} className="py-2.5 px-4">
+                        Total Products: {items.length}
+                      </td>
+                      <td className="py-2.5 px-4 text-right font-mono text-emerald-700">
+                        {items.reduce((acc, it) => acc + (Number(it.quantity) || 0), 0)} units
+                      </td>
+                      <td />
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
             </div>
           )}
         </div>
