@@ -539,7 +539,7 @@ export function NewStockOutPage() {
           </div>
 
           {/* Scan Option */}
-          <div className="bg-slate-50/80 p-3.5 rounded-xl border border-slate-200 space-y-2">
+          <div className="w-full lg:w-1/2 bg-slate-50/80 p-3 rounded-xl border border-slate-200 space-y-2">
             <label className="text-xs font-semibold text-slate-700 block">
               Scan / Enter Barcode or SKU
             </label>
