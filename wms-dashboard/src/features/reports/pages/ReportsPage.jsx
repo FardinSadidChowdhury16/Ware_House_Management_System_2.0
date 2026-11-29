@@ -452,8 +452,6 @@ export function ReportsPage({ initialReport = "stock_summary" }) {
   // ─────────────────────────────────────────────────────────────────────────────
   const [stockSearch, setStockSearch] = useState("");
   const [stockProductId, setStockProductId] = useState("");
-  const [stockBarcode, setStockBarcode] = useState("");
-  const [stockName, setStockName] = useState("");
   const [stockTrackingFilter, setStockTrackingFilter] = useState("all");
   const [stockStatusFilter, setStockStatusFilter] = useState("all");
   const [stockDateFrom, setStockDateFrom] = useState("");
@@ -488,13 +486,24 @@ export function ReportsPage({ initialReport = "stock_summary" }) {
           it.product_name?.toLowerCase().includes(q) ||
           it.product_code?.toLowerCase().includes(q) ||
           it.category_name?.toLowerCase().includes(q) ||
-          it.warehouse_name?.toLowerCase().includes(q)
+          it.warehouse_name?.toLowerCase().includes(q) ||
+          it.warehouse_code?.toLowerCase().includes(q) ||
+          (Array.isArray(it.barcodes) && it.barcodes.some((b) => b && b.toLowerCase().includes(q))) ||
+          (Array.isArray(it.gl_codes) && it.gl_codes.some((g) => g && g.toLowerCase().includes(q))) ||
+          (Array.isArray(it.item_names) && it.item_names.some((n) => n && n.toLowerCase().includes(q))) ||
+          (Array.isArray(it.serialized_items) &&
+            it.serialized_items.some(
+              (u) =>
+                (u.barcode && u.barcode.toLowerCase().includes(q)) ||
+                (u.serial_number && u.serial_number.toLowerCase().includes(q))
+            ))
       );
     }
-    return list.filter((it) =>
-      matchesReportIdentity(it, { productId: stockProductId, barcode: stockBarcode, name: stockName })
-    );
-  }, [allStockItems, stockTrackingFilter, stockStatusFilter, stockSearch, stockProductId, stockBarcode, stockName]);
+    if (stockProductId) {
+      list = list.filter((it) => String(it.product_id) === String(stockProductId));
+    }
+    return list;
+  }, [allStockItems, stockTrackingFilter, stockStatusFilter, stockSearch, stockProductId]);
 
   const pagedStockItems = useMemo(() => {
     const start = (stockPage - 1) * STOCK_PAGE_SIZE;
@@ -867,18 +876,19 @@ export function ReportsPage({ initialReport = "stock_summary" }) {
             }
           >
             <SearchBox
-              placeholder="Search products by name, code, category..."
+              placeholder="Search product, code, barcode, GL code..."
               value={stockSearch}
               onChange={(v) => { setStockSearch(v); setStockPage(1); }}
+              className="min-w-64"
             />
-            <ReportIdentityFilters
-              products={reportProducts}
-              productId={stockProductId}
-              barcode={stockBarcode}
-              name={stockName}
-              onProduct={(v) => { setStockProductId(v); setStockPage(1); }}
-              onBarcode={(v) => { setStockBarcode(v); setStockPage(1); }}
-              onName={(v) => { setStockName(v); setStockPage(1); }}
+            <Select
+              value={stockProductId}
+              onChange={(v) => { setStockProductId(v); setStockPage(1); }}
+              options={[
+                { value: "", label: "All Products" },
+                ...reportProducts.map((product) => ({ value: String(product.id), label: product.name })),
+              ]}
+              className="w-auto min-w-44 text-xs py-1.5"
             />
             <DateRangeFilter
               fromDate={stockDateFrom}
