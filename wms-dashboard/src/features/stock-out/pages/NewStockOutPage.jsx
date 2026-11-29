@@ -346,10 +346,6 @@ export function NewStockOutPage() {
             <ArrowLeft size={14} />
             Back to Stock Out
           </button>
-          <div>
-            <h1 className="text-lg font-bold text-slate-900">New Stock Out Request</h1>
-            <p className="text-xs text-slate-500">Dispatch stock to customer or project and submit for approval</p>
-          </div>
         </div>
 
         <div className="flex items-center gap-2.5">
@@ -363,12 +359,6 @@ export function NewStockOutPage() {
             {isCreating ? "Submitting..." : "Submit for Approval"}
           </PrimaryButton>
         </div>
-      </div>
-
-      {/* Approval Notice */}
-      <div className="flex items-center gap-2 rounded-lg bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-800">
-        <Clock size={14} className="flex-shrink-0 text-amber-600" />
-        <span>This request will be sent to the approval queue. Stock will be deducted once approved.</span>
       </div>
 
       {/* Card 1: Compact Structured Dispatch Details */}
