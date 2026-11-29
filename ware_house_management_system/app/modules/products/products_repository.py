@@ -512,6 +512,7 @@ class ProductsRepository:
                     barcode=bc,
                     cost_price=v_in.cost_price,
                     selling_price=v_in.selling_price,
+                    quantity=getattr(v_in, "quantity", 1) or 1,
                     status=v_in.status,
                 )
                 self.db.add(variant)

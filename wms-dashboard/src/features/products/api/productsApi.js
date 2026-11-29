@@ -22,6 +22,7 @@ function normalizeVariant(v) {
     barcode: v.barcode || null,
     cost_price: Number(v.cost_price) || 0,
     selling_price: Number(v.selling_price) || 0,
+    quantity: Number(v.quantity) || 1,
     status: v.status || "active",
     warehouse_name: v.warehouse_name || null,
     assigned_warehouses: Array.isArray(v.assigned_warehouses) ? v.assigned_warehouses : [],
@@ -283,6 +284,7 @@ export const productsApi = {
       barcode: (variantData.barcode || "").trim() || null,
       cost_price: Number(variantData.cost_price) || 0,
       selling_price: Number(variantData.selling_price) || 0,
+      quantity: Math.max(1, Number(variantData.quantity) || 1),
       status: variantData.status || "active",
       warranty_start_date: variantData.warranty_start_date || null,
       warranty_end_date: variantData.warranty_end_date || null,
@@ -303,6 +305,7 @@ export const productsApi = {
       barcode: (v.barcode || "").trim() || null,
       cost_price: Number(v.cost_price) || 0,
       selling_price: Number(v.selling_price) || 0,
+      quantity: Math.max(1, Number(v.quantity) || 1),
       status: v.status || "active",
       warranty_start_date: v.warranty_start_date || null,
       warranty_end_date: v.warranty_end_date || null,
@@ -341,6 +344,8 @@ export const productsApi = {
       body.cost_price = Number(variantData.cost_price);
     if (variantData.selling_price !== undefined)
       body.selling_price = Number(variantData.selling_price);
+    if (variantData.quantity !== undefined)
+      body.quantity = Math.max(1, Number(variantData.quantity) || 1);
     if (variantData.status !== undefined) body.status = variantData.status;
     if (variantData.warranty_start_date !== undefined)
       body.warranty_start_date = variantData.warranty_start_date || null;

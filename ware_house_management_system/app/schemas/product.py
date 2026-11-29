@@ -104,6 +104,7 @@ class ProductVariantBase(BaseModel):
     barcode: Optional[str] = None
     cost_price: float = 0.0
     selling_price: float = 0.0
+    quantity: Optional[int] = 1
     status: EntityStatus = EntityStatus.ACTIVE
     warranty_start_date: Optional[date] = None
     warranty_end_date: Optional[date] = None
@@ -120,6 +121,7 @@ class ProductVariantUpdate(BaseModel):
     barcode: Optional[str] = None
     cost_price: Optional[float] = None
     selling_price: Optional[float] = None
+    quantity: Optional[int] = None
     status: Optional[EntityStatus] = None
     warranty_start_date: Optional[date] = None
     warranty_end_date: Optional[date] = None
@@ -128,6 +130,7 @@ class ProductVariantUpdate(BaseModel):
 class ProductVariantPriceUpdate(BaseModel):
     cost_price: Optional[float] = None
     selling_price: Optional[float] = None
+    quantity: Optional[int] = None
 
 
 class ProductVariantResponse(ProductVariantBase):

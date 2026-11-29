@@ -126,6 +126,7 @@ def init_db(db: Session) -> None:
     try:
         from sqlalchemy import text
         db.execute(text("ALTER TABLE stock_movements ADD COLUMN IF NOT EXISTS unit_price NUMERIC(12, 2)"))
+        db.execute(text("ALTER TABLE product_variants ADD COLUMN IF NOT EXISTS quantity INTEGER DEFAULT 1"))
         db.commit()
     except Exception:
         db.rollback()

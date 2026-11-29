@@ -103,6 +103,7 @@ class ProductVariant(Base):
     barcode = Column(String(100), unique=True, nullable=True, index=True)
     cost_price = Column(Numeric(12, 2), default=0.00)
     selling_price = Column(Numeric(12, 2), default=0.00)
+    quantity = Column(Integer, default=1, nullable=True)
     status = Column(Enum(EntityStatus, name="entity_status"), default=EntityStatus.ACTIVE)
     warranty_start_date = Column(Date, nullable=True)
     warranty_end_date = Column(Date, nullable=True)

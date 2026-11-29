@@ -618,6 +618,7 @@ export function ProductsPage() {
     () => [
       { key: "name", label: "Name/Serial Number" },
       { key: "barcode", label: "Barcode" },
+      { key: "quantity", label: "Pieces / Qty" },
       { key: "stock_status", label: "Stock Status" },
       { key: "warehouse", label: "Warehouse" },
       { key: "cost_price", label: "Cost Price" },
@@ -1289,6 +1290,7 @@ export function ProductsPage() {
       barcode: autoBarcode,
       cost_price: "",
       selling_price: "",
+      quantity: "1",
       warranty_start_date: "",
       warranty_end_date: "",
       tax_rule_ids: [],
@@ -1340,6 +1342,10 @@ export function ProductsPage() {
           barcode: finalBarcode || null,
           cost_price: Number(variantForm.cost_price) || 0,
           selling_price: Number(variantForm.selling_price) || 0,
+          quantity:
+            variantTargetProduct?.tracking === "Bulk"
+              ? Math.max(1, Number(variantForm.quantity) || 1)
+              : 1,
           warranty_start_date: variantForm.warranty_start_date || null,
           warranty_end_date: variantForm.warranty_end_date || null,
           tax_rule_ids: variantForm.tax_rule_ids,
@@ -1688,6 +1694,21 @@ export function ProductsPage() {
                         );
                       }
 
+                      if (column.key === "quantity") {
+                        const qtyVal = Number(v.quantity) || 1;
+                        return (
+                          <Td key={column.key}>
+                            {selectedProduct?.tracking === "Bulk" ? (
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-mono font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                {qtyVal} pcs
+                              </span>
+                            ) : (
+                              <span className="text-xs font-mono text-slate-500">1 pc</span>
+                            )}
+                          </Td>
+                        );
+                      }
+
                       if (column.key === "stock_status") {
                         const isStocked = Boolean(
                           v.is_stocked_in ||
@@ -1944,6 +1965,19 @@ export function ProductsPage() {
                   />
                 </Field>
               </div>
+              {variantTargetProduct?.tracking === "Bulk" && (
+                <Field label="Pieces / Quantity *">
+                  <TextInput
+                    type="number"
+                    min="1"
+                    value={variantForm.quantity}
+                    onChange={(v) =>
+                      setVariantForm({ ...variantForm, quantity: v })
+                    }
+                    placeholder="e.g. 20"
+                  />
+                </Field>
+              )}
               <Field label="Tax Rules">
                 <TaxMultiSelect
                   taxRules={taxRules}
@@ -2737,6 +2771,19 @@ export function ProductsPage() {
                 />
               </Field>
             </div>
+            {variantTargetProduct?.tracking === "Bulk" && (
+              <Field label="Pieces / Quantity *">
+                <TextInput
+                  type="number"
+                  min="1"
+                  value={variantForm.quantity}
+                  onChange={(v) =>
+                    setVariantForm({ ...variantForm, quantity: v })
+                  }
+                  placeholder="e.g. 20"
+                />
+              </Field>
+            )}
             <Field label="Tax Rules">
               <TaxMultiSelect
                 taxRules={taxRules}
