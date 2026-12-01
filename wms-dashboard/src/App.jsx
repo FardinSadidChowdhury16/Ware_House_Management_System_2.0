@@ -34,6 +34,9 @@ const NO_SECTION_HEADER_SECTIONS = [
   "customers",
   "projects",
   "project_reports",
+  "sales_requisition",
+  "requisition_approval",
+  "requisition_tracking",
 ];
 
 export default function WMSAdminDashboard({

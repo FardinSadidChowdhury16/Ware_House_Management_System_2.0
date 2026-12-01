@@ -22,6 +22,7 @@ import {
   TrendingDown,
   FolderKanban,
   Layers,
+  FileCheck2,
 } from "lucide-react";
 
 export const SECTION_PATHS = {
@@ -49,6 +50,9 @@ export const SECTION_PATHS = {
   report_servicing: "/reports/servicing",
   projects: "/projects",
   project_reports: "/projects/reports",
+  sales_requisition: "/requisitions/sales",
+  requisition_approval: "/requisitions/approval",
+  requisition_tracking: "/requisitions/tracking",
   settings: "/settings",
 };
 
@@ -101,6 +105,15 @@ export const NAV = [
     items: [
       { id: "projects", label: "Projects", icon: FolderKanban, path: SECTION_PATHS.projects, permission: "project_read" },
       { id: "project_reports", label: "Reports", icon: FileBarChart, path: SECTION_PATHS.project_reports, permission: "project_read" },
+    ],
+  },
+  {
+    title: "Requisition",
+    icon: FileCheck2,
+    items: [
+      { id: "sales_requisition", label: "Sales Requisition", icon: ClipboardList, path: SECTION_PATHS.sales_requisition },
+      { id: "requisition_approval", label: "Requisition Approval", icon: CheckCircle2, path: SECTION_PATHS.requisition_approval },
+      { id: "requisition_tracking", label: "Requisition Tracking", icon: Radar, path: SECTION_PATHS.requisition_tracking },
     ],
   },
   {
@@ -187,6 +200,9 @@ export const LABELS = {
   report_servicing: "Servicing Report",
   projects: "Projects",
   project_reports: "Project Reports",
+  sales_requisition: "Sales Requisition",
+  requisition_approval: "Requisition Approval",
+  requisition_tracking: "Requisition Tracking",
   settings: "Tax Rules",
 };
 

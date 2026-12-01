@@ -23,6 +23,7 @@ import { WarrantyPage } from "../../features/warranty/pages/WarrantyPage.jsx";
 import { ReportsPage } from "../../features/reports/pages/ReportsPage.jsx";
 import { ProjectsPage } from "../../features/projects/pages/ProjectsPage.jsx";
 import { ProjectReportsPage } from "../../features/projects/pages/ProjectReportsPage.jsx";
+import { RequisitionPlaceholderPage } from "../../features/requisitions/pages/RequisitionPlaceholderPage.jsx";
 import { SettingsPage } from "../../features/settings/pages/SettingsPage.jsx";
 import { ConfirmationProvider } from "../../components/ui/ConfirmationContext.jsx";
 
@@ -66,6 +67,9 @@ export function AppRouter() {
           <Route path="reports/servicing" element={<PermissionRoute permission="report_read"><ReportsPage initialReport="servicing_report" /></PermissionRoute>} />
           <Route path="projects" element={<PermissionRoute permission="project_read"><ProjectsPage /></PermissionRoute>} />
           <Route path="projects/reports" element={<PermissionRoute permission="project_read"><ProjectReportsPage /></PermissionRoute>} />
+          <Route path="requisitions/sales" element={<RequisitionPlaceholderPage title="Sales Requisition" />} />
+          <Route path="requisitions/approval" element={<RequisitionPlaceholderPage title="Requisition Approval" />} />
+          <Route path="requisitions/tracking" element={<RequisitionPlaceholderPage title="Requisition Tracking" />} />
           <Route path="settings" element={<PermissionRoute permission="tax_read"><SettingsPage /></PermissionRoute>} />
         </Route>
 
