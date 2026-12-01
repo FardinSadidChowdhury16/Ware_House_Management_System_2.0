@@ -64,10 +64,36 @@ class ApprovalsService:
                     ).first()
                     if existing_si:
                         wh = existing_si.warehouse.name if existing_si.warehouse else "Unknown"
+                        st_val = existing_si.status.value if hasattr(existing_si.status, "value") else str(existing_si.status)
+                        if st_val == "in_stock":
+                            detail_msg = f"Barcode / Serial '{sn}' is already Stocked In at warehouse '{wh}'."
+                        elif st_val == "sold":
+                            detail_msg = f"Barcode / Serial '{sn}' is already Stocked Out (Sold). Duplicate stock in is not allowed."
+                        else:
+                            detail_msg = f"Barcode / Serial '{sn}' already exists in warehouse '{wh}' (Status: {st_val}). Duplicate stock in is not allowed."
                         raise HTTPException(
                             status_code=status.HTTP_400_BAD_REQUEST,
-                            detail=f"Barcode / Serial '{sn}' is already assigned to warehouse '{wh}' (Status: {existing_si.status.value}). Same barcode cannot be stocked in multiple times.",
+                            detail=detail_msg,
                         )
+
+        if seen_serials:
+            pending_apps = (
+                self.db.query(StockApproval)
+                .filter(
+                    StockApproval.operation_type == ApprovalOperationType.STOCK_IN,
+                    StockApproval.status == ApprovalStatus.PENDING,
+                )
+                .all()
+            )
+            for app_row in pending_apps:
+                for p_item in (app_row.payload or {}).get("items", []):
+                    for p_sn in p_item.get("serial_numbers") or []:
+                        p_sn_clean = str(p_sn).strip()
+                        if p_sn_clean.lower() in seen_serials:
+                            raise HTTPException(
+                                status_code=status.HTTP_400_BAD_REQUEST,
+                                detail=f"Barcode / Serial '{p_sn_clean}' is already pending in the Stock In approval queue (Request #{app_row.id}).",
+                            )
 
         payload = data.model_dump(mode="json")
         approval = self.repo.create_approval(

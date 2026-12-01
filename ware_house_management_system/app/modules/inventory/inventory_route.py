@@ -364,8 +364,15 @@ def barcode_lookup(
 
         # ─── IF STOCK IN: Check if already assigned or stocked in! ─────────────
         if purpose == "stock_in":
+            if status_val == "in_stock":
+                msg = f"Barcode '{barcode_clean}' is already Stocked In at '{wh_name}' warehouse."
+            elif status_val == "sold":
+                msg = f"Barcode '{barcode_clean}' is already Stocked Out (Sold). Duplicate stock in is not allowed."
+            else:
+                msg = f"Barcode '{barcode_clean}' already exists in '{wh_name}' warehouse (Status: {status_val}). Duplicate stock in is not allowed."
             return {
                 "found": True,
+                "is_error": True,
                 "already_exists": True,
                 "is_duplicate": True,
                 "type": "serial_duplicate",
@@ -379,8 +386,10 @@ def barcode_lookup(
                 "barcode": serial_item.barcode or barcode_clean,
                 "assigned_warehouse_id": serial_item.warehouse_id,
                 "assigned_warehouse_name": wh_name,
+                "warehouse_name": wh_name,
                 "item_status": status_val,
-                "warning": f"This barcode ({barcode_clean}) is already assigned to '{wh_name}' warehouse (Status: {status_val}). Duplicate stock in is not allowed for the same barcode.",
+                "error": msg,
+                "warning": msg,
             }
 
         # ─── IF STOCK OUT: Check source warehouse and stock status ────────────
@@ -458,6 +467,36 @@ def barcode_lookup(
     if variant:
         product = db.query(Product).filter(Product.id == variant.product_id).first()
         is_ser = product.tracking_type.value == "serialized" if (product and hasattr(product.tracking_type, "value")) else False
+        if purpose == "stock_in" and is_ser:
+            from app.models.approval import StockApproval, ApprovalOperationType, ApprovalStatus
+            pending_apps = (
+                db.query(StockApproval)
+                .filter(
+                    StockApproval.operation_type == ApprovalOperationType.STOCK_IN,
+                    StockApproval.status == ApprovalStatus.PENDING,
+                )
+                .all()
+            )
+            bc_lower = barcode_clean.lower()
+            for app_row in pending_apps:
+                for p_item in (app_row.payload or {}).get("items", []):
+                    for sn in p_item.get("serial_numbers") or []:
+                        if str(sn).strip().lower() == bc_lower:
+                            msg = f"Barcode '{barcode_clean}' is already pending in the Stock In approval queue (Request #{app_row.id})."
+                            return {
+                                "found": True,
+                                "is_error": True,
+                                "is_duplicate": True,
+                                "already_exists": True,
+                                "type": "pending_approval",
+                                "product_id": product.id if product else None,
+                                "product_name": product.name if product else None,
+                                "product_code": product.product_code if product else None,
+                                "variant_id": variant.id,
+                                "barcode": variant.barcode or barcode_clean,
+                                "error": msg,
+                                "warning": msg,
+                            }
         return {
             "found": True,
             "type": "variant",

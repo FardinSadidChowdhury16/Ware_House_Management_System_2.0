@@ -164,12 +164,20 @@ export function NewStockInPage() {
 
     try {
       const res = await stockInApi.barcodeLookup(code);
-      if (res.is_error || res.type === "already_in_stock") {
+      if (
+        res.is_error ||
+        res.is_duplicate ||
+        res.already_exists ||
+        res.type === "serial_duplicate" ||
+        res.type === "already_in_stock" ||
+        res.type === "pending_approval"
+      ) {
         const errorText =
           res.error ||
-          `Barcode "${code}" is already in stock in warehouse "${res.warehouse_name || "Unknown"}".`;
+          res.warning ||
+          `Barcode "${code}" is already stocked in / out (Status: ${res.item_status || "exists"}) in warehouse "${res.warehouse_name || res.assigned_warehouse_name || "Unknown"}".`;
         setScanError(errorText);
-        showToast({ title: "Duplicate / Already in Stock", message: errorText, type: "error" });
+        showToast({ title: "Duplicate / Already Processed", message: errorText, type: "error" });
         return;
       }
 
