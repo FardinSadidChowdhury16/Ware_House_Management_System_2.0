@@ -23,6 +23,7 @@ import {
   FolderKanban,
   Layers,
   FileCheck2,
+  Landmark,
 } from "lucide-react";
 
 export const SECTION_PATHS = {
@@ -30,6 +31,7 @@ export const SECTION_PATHS = {
   users: "/users",
   customers: "/customers",
   suppliers: "/suppliers",
+  organizations: "/organizations",
   warehouses: "/warehouses",
   products: "/products",
   items: "/items",
@@ -64,6 +66,7 @@ export const NAV = [
       { id: "users", label: "Users & Roles", icon: Users, path: SECTION_PATHS.users, permission: "user_read" },
       { id: "customers", label: "Customers", icon: Building2, path: SECTION_PATHS.customers, permission: "customer_read" },
       { id: "suppliers", label: "Suppliers", icon: Truck, path: SECTION_PATHS.suppliers, permission: "supplier_read" },
+      { id: "organizations", label: "Organizations", icon: Landmark, path: SECTION_PATHS.organizations },
       { id: "warehouses", label: "Warehouses", icon: Warehouse, path: SECTION_PATHS.warehouses, permission: "warehouse_read" },
       { id: "products", label: "Products", icon: Package, path: SECTION_PATHS.products, permission: "product_read" },
       { id: "items", label: "Items", icon: Layers, path: SECTION_PATHS.items, permission: "product_read" },
@@ -180,6 +183,7 @@ export const LABELS = {
   users: "Users & Roles",
   customers: "Customers",
   suppliers: "Suppliers",
+  organizations: "Organizations",
   warehouses: "Warehouses",
   products: "Products",
   items: "Items",

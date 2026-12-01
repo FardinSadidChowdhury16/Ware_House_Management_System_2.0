@@ -6,6 +6,7 @@ import { OverviewPage } from "../../features/overview/pages/OverviewPage.jsx";
 import { UserManagementPage } from "../../features/user-management/pages/UserManagementPage.jsx";
 import { CustomersPage } from "../../features/customers/pages/CustomersPage.jsx";
 import { SuppliersPage } from "../../features/suppliers/pages/SuppliersPage.jsx";
+import { OrganizationsPage } from "../../features/organizations/pages/OrganizationsPage.jsx";
 import { WarehousesPage } from "../../features/warehouses/pages/WarehousesPage.jsx";
 import { ProductsPage } from "../../features/products/pages/ProductsPage.jsx";
 import { ItemsPage } from "../../features/products/pages/ItemsPage.jsx";
@@ -45,6 +46,7 @@ export function AppRouter() {
           <Route path="users" element={<PermissionRoute permission="user_read"><UserManagementPage /></PermissionRoute>} />
           <Route path="customers" element={<PermissionRoute permission="customer_read"><CustomersPage /></PermissionRoute>} />
           <Route path="suppliers" element={<PermissionRoute permission="supplier_read"><SuppliersPage /></PermissionRoute>} />
+          <Route path="organizations" element={<OrganizationsPage />} />
           <Route path="warehouses" element={<PermissionRoute permission="warehouse_read"><WarehousesPage /></PermissionRoute>} />
           <Route path="products" element={<PermissionRoute permission="product_read"><ProductsPage /></PermissionRoute>} />
           <Route path="items" element={<PermissionRoute permission="product_read"><ItemsPage /></PermissionRoute>} />

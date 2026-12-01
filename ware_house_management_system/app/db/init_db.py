@@ -125,6 +125,9 @@ def init_db(db: Session) -> None:
     # Ensure new columns exist on existing databases
     try:
         from sqlalchemy import text
+        from app.core.database import get_engine
+        from app.models.party import Organization
+        Organization.__table__.create(bind=get_engine(), checkfirst=True)
         db.execute(text("ALTER TABLE stock_movements ADD COLUMN IF NOT EXISTS unit_price NUMERIC(12, 2)"))
         db.execute(text("ALTER TABLE product_variants ADD COLUMN IF NOT EXISTS quantity INTEGER DEFAULT 1"))
         db.commit()

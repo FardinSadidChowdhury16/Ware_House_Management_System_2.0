@@ -70,3 +70,34 @@ class SupplierResponse(SupplierBase):
 
     class Config:
         from_attributes = True
+
+
+# --- Organization Schemas ---
+class OrganizationBase(BaseModel):
+    name: str
+    address: Optional[str] = None
+    contact_person_name: Optional[str] = None
+    contact_number: Optional[str] = None
+    email: Optional[EmailStr] = None
+
+
+class OrganizationCreate(OrganizationBase):
+    pass
+
+
+class OrganizationUpdate(BaseModel):
+    name: Optional[str] = None
+    address: Optional[str] = None
+    contact_person_name: Optional[str] = None
+    contact_number: Optional[str] = None
+    email: Optional[EmailStr] = None
+
+
+class OrganizationResponse(OrganizationBase):
+    id: int
+    status: bool
+    created_at: datetime
+    updated_at: datetime
+
+    class Config:
+        from_attributes = True

@@ -32,6 +32,7 @@ const NO_SECTION_HEADER_SECTIONS = [
   "warehouses",
   "suppliers",
   "customers",
+  "organizations",
   "projects",
   "project_reports",
   "sales_requisition",

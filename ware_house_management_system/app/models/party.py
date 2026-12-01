@@ -31,3 +31,17 @@ class Supplier(Base):
     status = Column(Boolean, default=True)
     created_at = Column(DateTime, server_default=func.now())
     updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())
+
+
+class Organization(Base):
+    __tablename__ = "organizations"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(150), nullable=False, index=True)
+    address = Column(Text, nullable=True)
+    contact_person_name = Column(String(120), nullable=True)
+    contact_number = Column(String(30), nullable=True)
+    email = Column(String(120), nullable=True)
+    status = Column(Boolean, default=True)
+    created_at = Column(DateTime, server_default=func.now())
+    updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())
