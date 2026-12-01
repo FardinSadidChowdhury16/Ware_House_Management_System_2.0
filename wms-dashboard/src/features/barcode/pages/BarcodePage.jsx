@@ -173,7 +173,9 @@ export function BarcodePage() {
 
   // ── Step 2 Fields State ──
   const [barcodeMode, setBarcodeMode] = useState("dynamic"); // 'dynamic' (auto-generates barcodes) | 'manual'
-  const [nameTemplate, setNameTemplate] = useState("");
+  const [namePrefix, setNamePrefix] = useState("");
+  const [rangeStart, setRangeStart] = useState("1");
+  const [rangeEnd, setRangeEnd] = useState("5");
   const [defaultCostPrice, setDefaultCostPrice] = useState("");
   const [defaultSellingPrice, setDefaultSellingPrice] = useState("");
   const [defaultStatus, setDefaultStatus] = useState("active");
@@ -205,10 +207,14 @@ export function BarcodePage() {
   // When product changes, pre-fill intelligent Name defaults and reset category attributes
   useEffect(() => {
     if (selectedProduct) {
-      setNameTemplate(`${selectedProduct.name} - Item`);
+      setNamePrefix(`${selectedProduct.name}-`);
+      setRangeStart("1");
+      setRangeEnd(String(Math.max(1, Number(quantity) || 1)));
       setDefaultAttributes({});
     } else {
-      setNameTemplate("");
+      setNamePrefix("");
+      setRangeStart("1");
+      setRangeEnd("1");
       setDefaultAttributes({});
     }
   }, [selectedProduct]);
@@ -250,10 +256,14 @@ export function BarcodePage() {
       console.error("Barcode generation failed:", err);
     }
 
+    const startNum = Math.max(0, parseInt(rangeStart, 10) || 1);
+    const prefix = namePrefix !== undefined && namePrefix !== "" ? namePrefix : `${selectedProduct.name}-`;
+    setRangeEnd(String(startNum + count - 1));
+
     const newRows = [];
     for (let i = 0; i < count; i++) {
-      const idx = startingIndex + i;
-      const name = `${nameTemplate ? nameTemplate.trim() : selectedProduct.name} #${idx}`;
+      const num = startNum + i;
+      const name = `${prefix}${num}`;
       const barcode = generatedBarcodes[i] || "";
 
       newRows.push({
@@ -274,16 +284,39 @@ export function BarcodePage() {
     setIsGeneratingCodes(false);
   };
 
-  // ── Live-Sync Handlers: Update Defaults and Automatically Apply to All Rows ──
-  const handleDefaultNameTemplateChange = (val) => {
-    setNameTemplate(val);
-    const startingIndex = (selectedProduct?.variants?.length || 0) + 1;
-    setItems((prev) =>
-      prev.map((item, i) => ({
+  // ── Live-Sync Handlers: Update Prefix / Range and Automatically Apply to All Rows ──
+  const applyNamingToRows = (prefixVal, startVal) => {
+    const startNum = Math.max(0, parseInt(startVal, 10) || 1);
+    const prefix = prefixVal !== undefined && prefixVal !== "" ? prefixVal : `${selectedProduct?.name || "Item"}-`;
+    setItems((prev) => {
+      setRangeEnd(String(startNum + Math.max(0, prev.length - 1)));
+      return prev.map((item, i) => ({
         ...item,
-        name: `${val ? val.trim() : (selectedProduct?.name || "Item")} #${startingIndex + i}`,
-      }))
-    );
+        name: `${prefix}${startNum + i}`,
+      }));
+    });
+  };
+
+  const handlePrefixChange = (val) => {
+    setNamePrefix(val);
+    applyNamingToRows(val, rangeStart);
+  };
+
+  const handleRangeStartChange = (val) => {
+    setRangeStart(val);
+    if (val !== "" && !isNaN(parseInt(val, 10))) {
+      applyNamingToRows(namePrefix, val);
+    }
+  };
+
+  const handleApplyRange = async () => {
+    const startNum = Math.max(1, parseInt(rangeStart, 10) || 1);
+    const endNum = Math.max(startNum, parseInt(rangeEnd, 10) || startNum);
+    const targetCount = Math.min(100, endNum - startNum + 1);
+    setRangeStart(String(startNum));
+    setRangeEnd(String(startNum + targetCount - 1));
+    setQuantity(targetCount);
+    await generatePreviewRows(targetCount);
   };
 
   const handleDefaultCostPriceChange = (val) => {
@@ -458,8 +491,11 @@ export function BarcodePage() {
 
   const handleAddSingleRow = async () => {
     if (!selectedProduct) return;
-    const idx = (selectedProduct.variants?.length || 0) + items.length + 1;
-    const name = `${nameTemplate ? nameTemplate.trim() : selectedProduct.name} #${idx}`;
+    const startNum = Math.max(0, parseInt(rangeStart, 10) || 1);
+    const num = startNum + items.length;
+    const prefix = namePrefix !== undefined && namePrefix !== "" ? namePrefix : `${selectedProduct.name}-`;
+    const name = `${prefix}${num}`;
+    setRangeEnd(String(num));
 
     let barcode = "";
     try {
@@ -807,17 +843,61 @@ export function BarcodePage() {
                     </div>
                   </div>
 
-                  {/* Name Template */}
+                  {/* Naming: Prefix & Range */}
                   <div className="space-y-1.5">
-                    <label className="block text-xs font-semibold text-slate-700">Name Template</label>
-                    <input
-                      type="text"
-                      value={nameTemplate}
-                      onChange={(e) => handleDefaultNameTemplateChange(e.target.value)}
-                      placeholder="e.g. Item Name"
-                      className="w-full border border-slate-200 rounded-md px-3 py-2 text-xs bg-white focus:outline-none focus:ring-1 focus:ring-slate-400"
-                    />
-                    <span className="text-[10px] text-slate-400">Generates: {nameTemplate || "Item"} #1, #2...</span>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">
+                          Name Prefix
+                        </label>
+                        <input
+                          type="text"
+                          value={namePrefix}
+                          onChange={(e) => handlePrefixChange(e.target.value)}
+                          placeholder="e.g. Dongle-"
+                          className="w-full border border-slate-200 rounded-md px-3 py-2 text-xs bg-white focus:outline-none focus:ring-1 focus:ring-slate-400"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">
+                          Number Range (Start – End)
+                        </label>
+                        <div className="flex items-center gap-1.5">
+                          <input
+                            type="number"
+                            min="0"
+                            value={rangeStart}
+                            onChange={(e) => handleRangeStartChange(e.target.value)}
+                            placeholder="1"
+                            className="w-20 border border-slate-200 rounded-md px-2.5 py-2 text-xs font-mono bg-white focus:outline-none focus:ring-1 focus:ring-slate-400"
+                          />
+                          <span className="text-xs text-slate-400">–</span>
+                          <input
+                            type="number"
+                            min="1"
+                            value={rangeEnd}
+                            onChange={(e) => setRangeEnd(e.target.value)}
+                            placeholder="100"
+                            className="w-20 border border-slate-200 rounded-md px-2.5 py-2 text-xs font-mono bg-white focus:outline-none focus:ring-1 focus:ring-slate-400"
+                          />
+                          {(parseInt(rangeEnd, 10) - parseInt(rangeStart, 10) + 1) !== items.length && (
+                            <button
+                              type="button"
+                              onClick={handleApplyRange}
+                              disabled={isGeneratingCodes}
+                              className="px-2.5 py-2 rounded-md text-[11px] font-semibold bg-slate-900 text-white hover:bg-slate-800 transition-colors shrink-0 cursor-pointer"
+                            >
+                              Apply
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                    <span className="text-[10px] text-slate-400 block">
+                      Generates: {namePrefix || `${selectedProduct?.name || "Item"}-`}{Math.max(0, parseInt(rangeStart, 10) || 1)},{" "}
+                      {namePrefix || `${selectedProduct?.name || "Item"}-`}{(Math.max(0, parseInt(rangeStart, 10) || 1)) + 1}, ...{" "}
+                      {namePrefix || `${selectedProduct?.name || "Item"}-`}{(Math.max(0, parseInt(rangeStart, 10) || 1)) + Math.max(0, items.length - 1)}
+                    </span>
                   </div>
                 </div>
               </div>
