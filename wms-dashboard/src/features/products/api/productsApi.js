@@ -191,6 +191,9 @@ export const productsApi = {
       if (params.search) queryParams.search = params.search;
       if (params.tracking && params.tracking !== "All") queryParams.tracking = params.tracking;
       if (params.status && params.status !== "All") queryParams.status = params.status;
+      if (params.category_id && params.category_id !== "all") {
+        queryParams.category_id = Number(params.category_id);
+      }
       if (params.stock_status && params.stock_status !== "all" && params.stock_status !== "All") {
         queryParams.stock_status = params.stock_status;
       }

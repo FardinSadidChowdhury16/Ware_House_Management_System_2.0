@@ -269,6 +269,7 @@ class ProductsService:
         stock_status: Optional[str] = None,
         warehouse_id: Optional[int] = None,
         allowed_warehouse_ids: Optional[List[int]] = None,
+        category_id: Optional[int] = None,
     ):
         items, total = self.repo.get_products_paginated(
             page=page,
@@ -279,6 +280,7 @@ class ProductsService:
             stock_status=stock_status,
             warehouse_id=warehouse_id,
             allowed_warehouse_ids=allowed_warehouse_ids,
+            category_id=category_id,
         )
         total_pages = math.ceil(total / page_size) if total > 0 else 1
         return {

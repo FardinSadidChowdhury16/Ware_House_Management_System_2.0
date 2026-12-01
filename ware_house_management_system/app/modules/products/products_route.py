@@ -174,6 +174,7 @@ def list_products(
     status_filter: Optional[str] = Query(None, alias="status"),
     stock_status: Optional[str] = Query(None),
     warehouse_id: Optional[int] = Query(None),
+    category_id: Optional[int] = Query(None),
     skip: int = 0,
     limit: int = 100,
     db: Session = Depends(get_db),
@@ -194,6 +195,7 @@ def list_products(
             status=status_filter,
             stock_status=stock_status,
             warehouse_id=warehouse_id,
+            category_id=category_id,
             allowed_warehouse_ids=allowed_wh_ids,
         )
     return ProductsController.get_products(skip, limit, db)

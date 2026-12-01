@@ -553,6 +553,7 @@ class ProductsRepository:
         stock_status: Optional[str] = None,
         warehouse_id: Optional[int] = None,
         allowed_warehouse_ids: Optional[List[int]] = None,
+        category_id: Optional[int] = None,
     ) -> Tuple[List[Product], int]:
         query = self.db.query(Product)
         if search and search.strip():
@@ -562,6 +563,8 @@ class ProductsRepository:
             query = query.filter(Product.tracking_type == tracking.lower())
         if status and status.lower() != "all":
             query = query.filter(Product.status == status.lower())
+        if category_id is not None:
+            query = query.filter(Product.category_id == category_id)
 
         if warehouse_id is not None:
             s_wh = self.db.query(SerializedItem.id).filter(

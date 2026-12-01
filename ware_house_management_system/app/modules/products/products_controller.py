@@ -89,10 +89,11 @@ class ProductsController:
         stock_status: Optional[str] = None,
         warehouse_id: Optional[int] = None,
         allowed_warehouse_ids: Optional[List[int]] = None,
+        category_id: Optional[int] = None,
     ):
         service = ProductsService(db)
         return service.fetch_products_paginated(
-            page, page_size, search, tracking, status, stock_status, warehouse_id, allowed_warehouse_ids
+            page, page_size, search, tracking, status, stock_status, warehouse_id, allowed_warehouse_ids, category_id
         )
 
     @staticmethod

@@ -562,21 +562,23 @@ export function ProductsPage() {
   const queryClient = useQueryClient();
   // ── Product List filters & pagination (Backend-driven) ──
   const [search, setSearch] = useState("");
-  const [productFilter, setProductFilter] = useState("all");
+  const [trackingFilter, setTrackingFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [categoryFilter, setCategoryFilter] = useState("all");
   const [productPage, setProductPage] = useState(1);
   const [productPageSize, setProductPageSize] = useState(10);
 
   const trackingParam = useMemo(() => {
-    if (productFilter === "serialized") return "Serialized";
-    if (productFilter === "bulk") return "Bulk";
+    if (trackingFilter === "serialized") return "Serialized";
+    if (trackingFilter === "bulk") return "Bulk";
     return "All";
-  }, [productFilter]);
+  }, [trackingFilter]);
 
   const statusParam = useMemo(() => {
-    if (productFilter === "active") return "active";
-    if (productFilter === "inactive") return "inactive";
+    if (statusFilter === "active") return "active";
+    if (statusFilter === "inactive") return "inactive";
     return "All";
-  }, [productFilter]);
+  }, [statusFilter]);
 
   // ── Selected product for detail view & variant pagination (Backend-driven) ──
   const [selectedProduct, setSelectedProduct] = useState(null);
@@ -610,6 +612,7 @@ export function ProductsPage() {
     search: search.trim(),
     tracking: trackingParam,
     status: statusParam,
+    category_id: categoryFilter !== "all" ? Number(categoryFilter) : undefined,
     warehouse_id: selectedWarehouseId ?? undefined,
   });
 
@@ -808,17 +811,21 @@ export function ProductsPage() {
   // ── Products stats & list ──
   const filtered = useMemo(() => {
     let list = products;
-    if (productFilter === "serialized") {
+    if (trackingFilter === "serialized") {
       list = list.filter((p) => p.tracking === "Serialized");
-    } else if (productFilter === "bulk") {
+    } else if (trackingFilter === "bulk") {
       list = list.filter((p) => p.tracking === "Bulk");
-    } else if (productFilter === "active") {
+    }
+    if (statusFilter === "active") {
       list = list.filter((p) => p.status === "active");
-    } else if (productFilter === "inactive") {
+    } else if (statusFilter === "inactive") {
       list = list.filter((p) => p.status === "inactive");
     }
+    if (categoryFilter !== "all") {
+      list = list.filter((p) => String(p.category_id) === String(categoryFilter));
+    }
     return list;
-  }, [products, productFilter]);
+  }, [products, trackingFilter, statusFilter, categoryFilter]);
 
   const stats = useMemo(() => {
     const total = totalProducts;
@@ -2217,22 +2224,50 @@ export function ProductsPage() {
           }}
           placeholder="Search by name or code..."
         />
-        <div className="relative">
+        <div className="flex flex-wrap items-center gap-2">
           <Select
-            value={productFilter}
+            value={trackingFilter}
             onChange={(v) => {
-              setProductFilter(v);
+              setTrackingFilter(v);
               setProductPage(1);
             }}
-            title="Filter products"
+            title="Filter by Tracking Type"
             options={[
-              { value: "all", label: "All" },
+              { value: "all", label: "All Tracking" },
               { value: "serialized", label: "Serialized" },
               { value: "bulk", label: "Bulk" },
+            ]}
+            className="w-auto min-w-32 text-xs py-1.5"
+          />
+          <Select
+            value={statusFilter}
+            onChange={(v) => {
+              setStatusFilter(v);
+              setProductPage(1);
+            }}
+            title="Filter by Status"
+            options={[
+              { value: "all", label: "All Status" },
               { value: "active", label: "Active" },
               { value: "inactive", label: "Inactive" },
             ]}
-            className="w-auto min-w-32 text-xs py-1.5"
+            className="w-auto min-w-28 text-xs py-1.5"
+          />
+          <Select
+            value={categoryFilter}
+            onChange={(v) => {
+              setCategoryFilter(v);
+              setProductPage(1);
+            }}
+            title="Filter by Category"
+            options={[
+              { value: "all", label: "All Categories" },
+              ...productTypes.map((t) => ({
+                value: String(t.id),
+                label: t.name,
+              })),
+            ]}
+            className="w-auto min-w-36 text-xs py-1.5"
           />
         </div>
       </Toolbar>
