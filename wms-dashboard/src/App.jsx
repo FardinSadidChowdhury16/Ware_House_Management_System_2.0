@@ -10,6 +10,8 @@ const FONT_IMPORT = `
 `;
 
 const NO_SECTION_HEADER_SECTIONS = [
+  "overview",
+  "items",
   "stockin",
   "stockout",
   "approvals",

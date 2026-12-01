@@ -169,6 +169,7 @@ export const LABELS = {
   suppliers: "Suppliers",
   warehouses: "Warehouses",
   products: "Products",
+  items: "Items",
   barcode: "Barcode",
   stockin: "Stock In",
   stockout: "Stock Out",
