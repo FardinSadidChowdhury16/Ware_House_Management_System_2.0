@@ -851,6 +851,7 @@ export function BarcodePage() {
                           min="0"
                           value={rangeStart}
                           onChange={(e) => handleRangeStartChange(e.target.value)}
+                          onWheel={(e) => e.currentTarget.blur()}
                           placeholder="1"
                           className="w-full border border-slate-200 rounded-md px-3 py-2 text-xs font-mono bg-white focus:outline-none focus:ring-1 focus:ring-slate-400"
                         />
