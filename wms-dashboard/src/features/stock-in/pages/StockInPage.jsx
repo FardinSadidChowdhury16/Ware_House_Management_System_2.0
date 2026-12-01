@@ -681,6 +681,8 @@ export function StockInPage() {
                 { label: "Product Code", key: "product_code" },
                 { label: "Barcode / Item", value: (m) => m.barcode || m.variant_name || "—" },
                 { label: "Quantity", value: (m) => m.quantity ?? m.qty ?? 1 },
+                { label: "Buy Value", value: (m) => Number(m.unit_price || 0).toFixed(2) },
+                { label: "Total Value", value: (m) => Number(m.total_price || 0).toFixed(2) },
                 { label: "Warehouse", value: (m) => m.warehouse_name || m.destination_warehouse_name || "—" },
                 { label: "Supplier", value: (m) => m.supplier_name || "—" },
                 { label: "Status", key: "status" },
@@ -740,6 +742,7 @@ export function StockInPage() {
                 <Th>Product</Th>
                 <Th>Item</Th>
                 <Th>Qty</Th>
+                <Th className="text-right">Buy Value</Th>
                 <Th>Destination WH</Th>
                 <Th>Supplier</Th>
                 <Th className="text-right">Action</Th>
@@ -748,13 +751,13 @@ export function StockInPage() {
             <tbody>
               {isLoadingMovements ? (
                 <tr>
-                  <td colSpan={7} className="text-center py-10 text-sm text-slate-400">
+                  <td colSpan={8} className="text-center py-10 text-sm text-slate-400">
                     Loading stock movements...
                   </td>
                 </tr>
               ) : movements.length === 0 ? (
                 <EmptyTable 
-                  cols={7} 
+                  cols={8} 
                   message={
                     (search || fromDate || toDate || (localWarehouseId && localWarehouseId !== "all"))
                       ? "No stock movements found matching the selected filters."
@@ -784,6 +787,16 @@ export function StockInPage() {
                       <span className="font-semibold text-emerald-600 wms-mono text-sm">
                         +{m.quantity}
                       </span>
+                    </Td>
+                    <Td className="text-right">
+                      <div className="wms-mono text-xs font-semibold text-slate-900">
+                        ৳{Number(m.unit_price || 0).toLocaleString()}
+                      </div>
+                      {Number(m.quantity || 1) > 1 && (
+                        <div className="wms-mono text-[10px] text-slate-400">
+                          Total: ৳{Number(m.total_price || 0).toLocaleString()}
+                        </div>
+                      )}
                     </Td>
                     <Td className="text-xs font-medium text-slate-700">
                       {m.to_warehouse_name || (m.to_warehouse_id ? `WH #${m.to_warehouse_id}` : "—")}

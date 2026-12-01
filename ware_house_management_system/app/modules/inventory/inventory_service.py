@@ -174,17 +174,20 @@ class InventoryService:
                 raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Product {item.product_id} not found.")
 
             # Resolve unit buy value (overwritten cost_price if provided, else variant.cost_price)
+            variant = None
+            if item.variant_id:
+                variant = self.db.query(ProductVariant).filter(ProductVariant.id == item.variant_id).first()
+            elif getattr(product, "variants", None):
+                variant = product.variants[0] if product.variants else None
+
             effective_unit_price = None
             if getattr(item, "cost_price", None) is not None:
                 effective_unit_price = float(item.cost_price)
-            else:
-                variant = None
-                if item.variant_id:
-                    variant = self.db.query(ProductVariant).filter(ProductVariant.id == item.variant_id).first()
-                elif getattr(product, "variants", None):
-                    variant = product.variants[0] if product.variants else None
-                if variant and variant.cost_price is not None:
-                    effective_unit_price = float(variant.cost_price)
+                if variant is not None:
+                    variant.cost_price = effective_unit_price
+                    self.db.add(variant)
+            elif variant and variant.cost_price is not None:
+                effective_unit_price = float(variant.cost_price)
 
             is_serialized = product.tracking_type.value == "serialized" if hasattr(product.tracking_type, "value") else product.tracking_type == "serialized"
 
