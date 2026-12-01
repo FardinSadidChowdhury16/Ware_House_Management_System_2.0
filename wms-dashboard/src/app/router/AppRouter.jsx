@@ -8,6 +8,7 @@ import { CustomersPage } from "../../features/customers/pages/CustomersPage.jsx"
 import { SuppliersPage } from "../../features/suppliers/pages/SuppliersPage.jsx";
 import { WarehousesPage } from "../../features/warehouses/pages/WarehousesPage.jsx";
 import { ProductsPage } from "../../features/products/pages/ProductsPage.jsx";
+import { ItemsPage } from "../../features/products/pages/ItemsPage.jsx";
 import { BarcodePage } from "../../features/barcode/pages/BarcodePage.jsx";
 import { StockInPage } from "../../features/stock-in/pages/StockInPage.jsx";
 import { NewStockInPage } from "../../features/stock-in/pages/NewStockInPage.jsx";
@@ -45,6 +46,7 @@ export function AppRouter() {
           <Route path="suppliers" element={<PermissionRoute permission="supplier_read"><SuppliersPage /></PermissionRoute>} />
           <Route path="warehouses" element={<PermissionRoute permission="warehouse_read"><WarehousesPage /></PermissionRoute>} />
           <Route path="products" element={<PermissionRoute permission="product_read"><ProductsPage /></PermissionRoute>} />
+          <Route path="items" element={<PermissionRoute permission="product_read"><ItemsPage /></PermissionRoute>} />
           <Route path="barcode" element={<PermissionRoute permission="barcode_read"><BarcodePage /></PermissionRoute>} />
           <Route path="stock-in" element={<PermissionRoute permission="stock_in_read"><StockInPage /></PermissionRoute>} />
           <Route path="stock-in/new" element={<PermissionRoute permission="stock_in_write"><NewStockInPage /></PermissionRoute>} />

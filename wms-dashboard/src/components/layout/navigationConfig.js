@@ -21,6 +21,7 @@ import {
   AlertTriangle,
   TrendingDown,
   FolderKanban,
+  Layers,
 } from "lucide-react";
 
 export const SECTION_PATHS = {
@@ -30,6 +31,7 @@ export const SECTION_PATHS = {
   suppliers: "/suppliers",
   warehouses: "/warehouses",
   products: "/products",
+  items: "/items",
   barcode: "/barcode",
   stockin: "/stock-in",
   stockout: "/stock-out",
@@ -60,6 +62,7 @@ export const NAV = [
       { id: "suppliers", label: "Suppliers", icon: Truck, path: SECTION_PATHS.suppliers, permission: "supplier_read" },
       { id: "warehouses", label: "Warehouses", icon: Warehouse, path: SECTION_PATHS.warehouses, permission: "warehouse_read" },
       { id: "products", label: "Products", icon: Package, path: SECTION_PATHS.products, permission: "product_read" },
+      { id: "items", label: "Items", icon: Layers, path: SECTION_PATHS.items, permission: "product_read" },
       { id: "barcode", label: "Barcode", icon: BarcodeIcon, path: SECTION_PATHS.barcode, permission: "barcode_read" },
     ],
   },
