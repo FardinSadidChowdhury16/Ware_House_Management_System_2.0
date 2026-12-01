@@ -1,4 +1,5 @@
 import { useMemo, useState, useRef, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   Package,
@@ -556,6 +557,7 @@ function AttributeFields({ attributes, values, onChange }) {
 
 // ─── Main Page ────────────────────────────────────────────────────────────────
 export function ProductsPage() {
+  const navigate = useNavigate();
   const { isAdmin, user } = useAuth();
   const canWrite = isAdmin || hasPermission(user, "product_write");
   const { confirm } = useConfirm();
@@ -2356,12 +2358,7 @@ export function ProductsPage() {
                       )}
                       <button
                         type="button"
-                        onClick={() => {
-                          setSelectedProduct(p);
-                          setVariantPage(1);
-                          setVariantSearch("");
-                          setVariantStockFilter("all");
-                        }}
+                        onClick={() => navigate(`/items?product_id=${p.id}`)}
                         className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-2.5 py-1.5 rounded transition-colors"
                         title="View items"
                       >
