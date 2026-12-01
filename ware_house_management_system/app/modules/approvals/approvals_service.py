@@ -5,7 +5,7 @@ from typing import Optional, List
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
-from app.models.approval import ApprovalStatus, ApprovalOperationType
+from app.models.approval import StockApproval, ApprovalStatus, ApprovalOperationType
 from app.modules.approvals.approvals_repository import ApprovalsRepository
 from app.schemas.approval import (
     StockApprovalCreate,
