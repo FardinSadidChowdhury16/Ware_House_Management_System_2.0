@@ -106,7 +106,7 @@ export function NewStockOutPage() {
   const [customerInputMode, setCustomerInputMode] = useState("select");
   const [projectId, setProjectId] = useState("");
   const [organizationId, setOrganizationId] = useState("");
-  const [stockOutPurpose, setStockOutPurpose] = useState("SELL");
+  const [stockOutPurpose, setStockOutPurpose] = useState("Sale");
   const [referenceNumber, setReferenceNumber] = useState("");
   const [note, setNote] = useState("");
   const [attachmentUrl, setAttachmentUrl] = useState("");
@@ -504,9 +504,9 @@ export function NewStockOutPage() {
                 value={stockOutPurpose}
                 onChange={setStockOutPurpose}
                 options={[
-                  { value: "SELL", label: "SELL" },
-                  { value: "TEST", label: "TEST" },
-                  { value: "INTERNAL TRANSFER", label: "INTERNAL TRANSFER" },
+                  { value: "Sale", label: "Sale" },
+                  { value: "Test", label: "Test" },
+                  { value: "Internal Transfer", label: "Internal Transfer" },
                 ]}
               />
             </Field>
