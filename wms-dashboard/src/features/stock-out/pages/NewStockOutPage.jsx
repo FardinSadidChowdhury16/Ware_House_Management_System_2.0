@@ -381,9 +381,9 @@ export function NewStockOutPage() {
             </h3>
           </div>
 
-          {/* Row 1: Warehouse, Destination Type, Target, Purpose, Reference (12-column balanced row) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-end">
-            <Field label="Source Warehouse *" className="lg:col-span-3">
+          {/* Row 1: Warehouse, Destination Type, Target, Purpose, Reference (5 equal columns) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 items-end">
+            <Field label="Source Warehouse *">
               <Select
                 value={warehouseId}
                 onChange={handleWarehouseChange}
@@ -395,7 +395,7 @@ export function NewStockOutPage() {
               />
             </Field>
 
-            <Field label="Dispatch To *" className="lg:col-span-2">
+            <Field label="Dispatch To *">
               <Select
                 value={destinationType}
                 onChange={(val) => {
@@ -415,7 +415,7 @@ export function NewStockOutPage() {
               />
             </Field>
 
-            <div className="lg:col-span-3 min-w-0">
+            <div className="min-w-0">
               <div className="flex items-center justify-between mb-1.5">
                 <label className="text-xs font-medium text-slate-600 truncate">
                   {destinationType === "project"
@@ -499,7 +499,7 @@ export function NewStockOutPage() {
               )}
             </div>
 
-            <Field label="Purpose *" className="lg:col-span-2">
+            <Field label="Purpose *">
               <Select
                 value={stockOutPurpose}
                 onChange={setStockOutPurpose}
@@ -511,7 +511,7 @@ export function NewStockOutPage() {
               />
             </Field>
 
-            <Field label="Reference # (DO / Inv)" className="lg:col-span-2">
+            <Field label="Reference # (DO / Inv)">
               <TextInput
                 value={referenceNumber}
                 onChange={setReferenceNumber}
