@@ -370,15 +370,9 @@ export function NewStockOutPage() {
         </div>
       </div>
 
-      {/* Card 1: Compact Structured Dispatch Details */}
+      {/* Card 1: Compact Single-Row Dispatch Options */}
       <Card>
-        <div className="p-3.5 space-y-2.5">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-1.5">
-            <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-              Dispatch Details
-            </h3>
-          </div>
-
+        <div className="p-3">
           {/* Single Row: All Dispatch Details */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 items-end">
             <Field label="Source Warehouse *">
