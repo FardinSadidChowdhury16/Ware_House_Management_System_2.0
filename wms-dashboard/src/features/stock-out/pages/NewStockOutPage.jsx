@@ -379,8 +379,8 @@ export function NewStockOutPage() {
             </h3>
           </div>
 
-          {/* Row 1: Warehouse, Destination (with Customer/Project/Org toggle), Purpose, Reference */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 items-end">
+          {/* Single Row: All Dispatch Details */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 items-end">
             <Field label="Source Warehouse *">
               <Select
                 value={warehouseId}
@@ -396,7 +396,7 @@ export function NewStockOutPage() {
             <div className="min-w-0">
               <div className="flex items-center justify-between gap-1 mb-1">
                 <label className="text-xs font-medium text-slate-600 truncate">
-                  Destination *
+                  To *
                 </label>
                 <div className="inline-flex p-0.5 bg-slate-200/80 rounded-md text-[10px] font-medium shrink-0">
                   <button
@@ -454,7 +454,7 @@ export function NewStockOutPage() {
                       value={customerId}
                       onChange={setCustomerId}
                       options={[
-                        { label: "— Walk-in / Optional Customer —", value: "" },
+                        { label: "— Walk-in / Optional —", value: "" },
                         ...customers.map((c) => ({
                           label: c.name,
                           value: String(c.id),
@@ -480,7 +480,7 @@ export function NewStockOutPage() {
                     label: `${p.name}${p.code ? ` (${p.code})` : ""}`,
                     value: String(p.id),
                   }))}
-                  placeholder="Select Target Project"
+                  placeholder="Select Project"
                 />
               ) : (
                 <Select
@@ -514,19 +514,16 @@ export function NewStockOutPage() {
                 placeholder="INV-2026-001"
               />
             </Field>
-          </div>
 
-          {/* Row 2: Notes & Attachment (same 4-column ratio as Row 1) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 items-end">
             <Field label="Notes / Remarks">
               <TextInput
                 value={note}
                 onChange={setNote}
-                placeholder="Dispatched via courier, gate pass notes..."
+                placeholder="Gate pass, remarks..."
               />
             </Field>
 
-            <Field label="Attachment (DO / Gate Pass / Photo)">
+            <Field label="Attachment (DO / Photo)">
               <FileUploadField
                 compact
                 label=""
