@@ -24,6 +24,7 @@ def init_db(db: Session) -> None:
         # Products
         ("product_read", "Products"),
         ("product_write", "Products"),
+        ("category_write", "Products"),
 
         # Barcode
         ("barcode_read", "Barcode"),

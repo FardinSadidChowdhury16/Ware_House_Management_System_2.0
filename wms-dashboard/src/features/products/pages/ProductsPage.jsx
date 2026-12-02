@@ -356,6 +356,7 @@ function StatusToggle({ value, onChange }) {
 function CategorySelect({ productTypes, value, onChange, onAddNew, onEditType, onDeleteType }) {
   const { isAdmin, user } = useAuth();
   const canWrite = isAdmin || hasPermission(user, "product_write");
+  const canManageCategory = isAdmin || hasPermission(user, "category_write");
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const ref = useRef(null);
@@ -419,7 +420,7 @@ function CategorySelect({ productTypes, value, onChange, onAddNew, onEditType, o
                   {value === t.id && <span className="text-slate-500 text-xs">✓</span>}
                 </span>
               </button>
-              {canWrite && (
+              {canManageCategory && (
                 <div className="flex items-center gap-1 shrink-0">
                   <button
                     type="button"
@@ -439,11 +440,11 @@ function CategorySelect({ productTypes, value, onChange, onAddNew, onEditType, o
               )}
             </div>
           ))}
-          {canWrite && (
+          {canManageCategory && (
             <div className="border-t border-slate-100">
               <button
                 type="button"
-                onClick={() => { setOpen(false); onAddNew(); }}
+                onClick={() => { setOpen(false); onAddNew?.(); }}
                 className="w-full text-left px-3 py-2 text-sm text-blue-600 hover:bg-blue-50 flex items-center gap-1.5"
               >
                 <Plus size={13} />
@@ -560,6 +561,7 @@ export function ProductsPage() {
   const navigate = useNavigate();
   const { isAdmin, user } = useAuth();
   const canWrite = isAdmin || hasPermission(user, "product_write");
+  const canManageCategory = isAdmin || hasPermission(user, "category_write");
   const { confirm } = useConfirm();
   const queryClient = useQueryClient();
   // ── Product List filters & pagination (Backend-driven) ──
@@ -2204,22 +2206,22 @@ export function ProductsPage() {
               ]}
               data={filtered}
             />
+            {canManageCategory && (
+              <GhostButton
+                icon={FolderPlus}
+                onClick={() => {
+                  setNewCategoryName("");
+                  setCategoryError("");
+                  setShowCategoryModal(true);
+                }}
+              >
+                Add Category
+              </GhostButton>
+            )}
             {canWrite && (
-              <>
-                <GhostButton
-                  icon={FolderPlus}
-                  onClick={() => {
-                    setNewCategoryName("");
-                    setCategoryError("");
-                    setShowCategoryModal(true);
-                  }}
-                >
-                  Add Category
-                </GhostButton>
-                <PrimaryButton icon={Plus} onClick={openAddProduct}>
-                  Add Product
-                </PrimaryButton>
-              </>
+              <PrimaryButton icon={Plus} onClick={openAddProduct}>
+                Add Product
+              </PrimaryButton>
             )}
           </div>
         }
@@ -2464,15 +2466,15 @@ export function ProductsPage() {
                     setProductForm({ ...productForm, category_id: id });
                     if (productError) setProductError("");
                   }}
-                  onAddNew={() => {
+                  onAddNew={canManageCategory ? () => {
                     setEditingCategoryId(null);
                     setNewCategoryName("");
                     setNewCategoryAttributes([]);
                     setCategoryError("");
                     setShowCategoryModal(true);
-                  }}
-                  onEditType={openEditCategory}
-                  onDeleteType={handleDeleteCategory}
+                  } : undefined}
+                  onEditType={canManageCategory ? openEditCategory : undefined}
+                  onDeleteType={canManageCategory ? handleDeleteCategory : undefined}
                 />
               </Field>
               <div className="grid grid-cols-2 gap-4">
@@ -2956,15 +2958,15 @@ export function ProductsPage() {
                   setEditProductForm({ ...editProductForm, category_id: id });
                   if (editProductError) setEditProductError("");
                 }}
-                onAddNew={() => {
+                onAddNew={canManageCategory ? () => {
                   setEditingCategoryId(null);
                   setNewCategoryName("");
                   setNewCategoryAttributes([]);
                   setCategoryError("");
                   setShowCategoryModal(true);
-                }}
-                onEditType={openEditCategory}
-                onDeleteType={handleDeleteCategory}
+                } : undefined}
+                onEditType={canManageCategory ? openEditCategory : undefined}
+                onDeleteType={canManageCategory ? handleDeleteCategory : undefined}
               />
             </Field>
             <Field label="Tracking Type *">

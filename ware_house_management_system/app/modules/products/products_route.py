@@ -74,7 +74,7 @@ def generate_barcodes(
 def create_product_type(
     type_in: ProductTypeCreate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_permission("product_write")),
+    current_user: User = Depends(require_permission("category_write")),
 ):
     return ProductsController.create_product_type(type_in, db)
 
@@ -92,7 +92,7 @@ def update_product_type(
     type_id: int,
     type_in: ProductTypeUpdate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_permission("product_write")),
+    current_user: User = Depends(require_permission("category_write")),
 ):
     return ProductsController.update_product_type(type_id, type_in, db)
 
@@ -101,7 +101,7 @@ def update_product_type(
 def delete_product_type(
     type_id: int,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_permission("product_write")),
+    current_user: User = Depends(require_permission("category_write")),
 ):
     ProductsController.delete_product_type(type_id, db)
     return None
