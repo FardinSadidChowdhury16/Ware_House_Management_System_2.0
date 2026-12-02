@@ -676,7 +676,7 @@ export function StockInPage() {
                 { label: "Product Code", key: "product_code" },
                 { label: "Barcode / Item", value: (m) => m.barcode || m.variant_name || "—" },
                 { label: "Quantity", value: (m) => m.quantity ?? m.qty ?? 1 },
-                { label: "Cost Price", value: (m) => Number(m.unit_price || 0).toFixed(2) },
+                { label: "Costing / Selling", value: (m) => `${Number(m.unit_price || 0)}/${Number(m.selling_price || 0)}` },
                 { label: "Total Value", value: (m) => Number(m.total_price || 0).toFixed(2) },
                 { label: "Stock Type", value: (m) => m.stock_in_type || "—" },
                 { label: "Warehouse", value: (m) => m.warehouse_name || m.destination_warehouse_name || "—" },
@@ -722,7 +722,7 @@ export function StockInPage() {
                 <Th>Product</Th>
                 <Th>Item</Th>
                 <Th>Qty</Th>
-                <Th className="text-right">Cost Price</Th>
+                <Th className="text-right">Costing / Selling</Th>
                 <Th>Stock Type</Th>
                 <Th>Destination WH</Th>
                 <Th>Supplier</Th>
@@ -771,13 +771,8 @@ export function StockInPage() {
                     </Td>
                     <Td className="text-right">
                       <div className="wms-mono text-xs font-semibold text-slate-900">
-                        ৳{Number(m.unit_price || 0).toLocaleString()}
+                        {Number(m.unit_price || 0).toLocaleString()} / {Number(m.selling_price || 0).toLocaleString()}
                       </div>
-                      {Number(m.quantity || 1) > 1 && (
-                        <div className="wms-mono text-[10px] text-slate-400">
-                          Total: ৳{Number(m.total_price || 0).toLocaleString()}
-                        </div>
-                      )}
                     </Td>
                     <Td className="text-xs">
                       {m.stock_in_type ? (

@@ -210,6 +210,7 @@ class StockMovementListItem(BaseModel):
     movement_type: str
     quantity: int
     unit_price: Optional[float] = 0.0
+    selling_price: Optional[float] = 0.0
     total_price: Optional[float] = 0.0
     from_warehouse_id: Optional[int] = None
     from_warehouse_name: Optional[str] = None

@@ -436,6 +436,15 @@ class InventoryRepository:
 
             total_price = round(unit_price * (m.quantity or 1), 2)
 
+            selling_price = 0.0
+            if variant and variant.selling_price is not None:
+                selling_price = float(variant.selling_price)
+            elif product and getattr(product, "variants", None):
+                for pv in product.variants:
+                    if pv.selling_price is not None:
+                        selling_price = float(pv.selling_price)
+                        break
+
             result.append({
                 "id": m.id,
                 "product_id": m.product_id,
@@ -453,6 +462,7 @@ class InventoryRepository:
                 "movement_type": m.movement_type.value if hasattr(m.movement_type, 'value') else str(m.movement_type),
                 "quantity": m.quantity,
                 "unit_price": unit_price,
+                "selling_price": selling_price,
                 "total_price": total_price,
                 "from_warehouse_id": m.from_warehouse_id,
                 "from_warehouse_name": from_wh.name if from_wh else None,
