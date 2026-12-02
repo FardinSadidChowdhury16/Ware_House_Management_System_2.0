@@ -332,18 +332,12 @@ export function NewStockInPage() {
         </div>
       </div>
 
-      {/* Card 1: Compact Structured Receipt & Accounting Details */}
+      {/* Card 1: Compact Single-Row Receipt Info */}
       <Card>
-        <div className="p-3.5 space-y-2.5">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-1.5">
-            <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-              Receipt &amp; Accounting Details
-            </h3>
-          </div>
-
-          {/* Row 1: Primary Receipt Info (4 balanced columns) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-            <Field label="Destination Warehouse *">
+        <div className="p-3">
+          {/* Single Row: All 8 Receipt & Accounting Fields */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-2 items-end">
+            <Field label="Warehouse *">
               <Select
                 value={warehouseId}
                 onChange={setWarehouseId}
@@ -355,14 +349,14 @@ export function NewStockInPage() {
               />
             </Field>
 
-            <Field label="Supplier (Optional)">
-              <div className="flex items-center gap-1.5">
+            <Field label="Supplier">
+              <div className="flex items-center gap-1">
                 <div className="flex-1 min-w-0">
                   <Select
                     value={supplierId}
                     onChange={setSupplierId}
                     options={[
-                      { label: "— No Supplier —", value: "" },
+                      { label: "— None —", value: "" },
                       ...suppliers.map((s) => ({
                         label: s.name,
                         value: String(s.id),
@@ -377,18 +371,18 @@ export function NewStockInPage() {
                     onClick={() => setShowSupplierDetail(true)}
                     className="flex-shrink-0 w-9 h-9 rounded-md bg-blue-50 text-blue-600 flex items-center justify-center hover:bg-blue-100 border border-blue-200"
                   >
-                    <Info size={15} />
+                    <Info size={14} />
                   </button>
                 )}
               </div>
             </Field>
 
-            <Field label="Project Allocation (Optional)">
+            <Field label="Project">
               <Select
                 value={projectId}
                 onChange={setProjectId}
                 options={[
-                  { label: "— General Stock (No Project) —", value: "" },
+                  { label: "— General Stock —", value: "" },
                   ...projects.map((p) => ({
                     label: `${p.name} (${p.code || "PRJ"})`,
                     value: String(p.id),
@@ -397,17 +391,14 @@ export function NewStockInPage() {
               />
             </Field>
 
-            <Field label="Reference # (PO / Chalan)">
+            <Field label="Ref # (PO / Chalan)">
               <TextInput
                 value={referenceNumber}
                 onChange={setReferenceNumber}
                 placeholder="PO-2026-001"
               />
             </Field>
-          </div>
 
-          {/* Row 2: LC, Batch, Notes & Attachment (4 balanced columns) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 items-end">
             <Field label="LC Number">
               <TextInput
                 value={lcNumber}
@@ -428,11 +419,11 @@ export function NewStockInPage() {
               <TextInput
                 value={note}
                 onChange={setNote}
-                placeholder="Loading dock, remarks..."
+                placeholder="Remarks..."
               />
             </Field>
 
-            <Field label="Attachment (Chalan / PO / Photo)">
+            <Field label="Attachment">
               <FileUploadField
                 compact
                 label=""
