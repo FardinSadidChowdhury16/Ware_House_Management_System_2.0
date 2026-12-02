@@ -42,6 +42,7 @@ export const PERMISSION_MODULE_GROUPS = [
     permissions: [
       { key: "product_read", action: "read", label: "Product Read", description: "View products, categories, variants and pricing" },
       { key: "product_write", action: "write", label: "Product Write", description: "Create, modify, configure and manage products & variants" },
+      { key: "category_write", action: "write", label: "Category Write", description: "Create, edit and delete product categories" },
     ],
   },
   {
