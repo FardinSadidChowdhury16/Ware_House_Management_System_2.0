@@ -1106,7 +1106,8 @@ export function StockOutPage() {
                 { label: "Tracking Type", value: (m) => m.tracking_type || "—" },
                 { label: "Quantity", value: (m) => `-${m.quantity ?? 1}` },
                 { label: "Source Warehouse", value: (m) => m.from_warehouse_name || (m.from_warehouse_id ? `WH #${m.from_warehouse_id}` : "—") },
-                { label: "Customer / Project", value: (m) => m.project_name ? `Project: ${m.project_name}${m.project_code ? ` (${m.project_code})` : ""}` : (m.customer_name || "—") },
+                { label: "Destination", value: (m) => m.project_name ? `Project: ${m.project_name}${m.project_code ? ` (${m.project_code})` : ""}` : m.organization_name ? `Org: ${m.organization_name}` : (m.customer_name || "—") },
+                { label: "Purpose", value: (m) => m.stock_out_purpose || "—" },
                 { label: "Dispatched By", value: (m) => m.created_by_name || (m.created_by ? `User #${m.created_by}` : "—") },
                 { label: "Movement Type", value: (m) => m.movement_type || "sale_out" },
                 { label: "Notes", value: (m) => m.note || "—" },
@@ -1162,7 +1163,8 @@ export function StockOutPage() {
                 <Th>Barcode / Serial</Th>
                 <Th>Qty</Th>
                 <Th>Source WH</Th>
-                <Th>Customer / Project</Th>
+                <Th>Destination</Th>
+                <Th>Purpose</Th>
                 <Th>Dispatched By</Th>
                 <Th className="text-right">Action</Th>
               </tr>
@@ -1170,13 +1172,13 @@ export function StockOutPage() {
             <tbody>
               {isLoadingMovements ? (
                 <tr>
-                  <td colSpan={10} className="text-center py-10 text-sm text-slate-400">
+                  <td colSpan={11} className="text-center py-10 text-sm text-slate-400">
                     Loading stock movements...
                   </td>
                 </tr>
               ) : movements.length === 0 ? (
                 <EmptyTable 
-                  cols={10} 
+                  cols={11} 
                   message={
                     (search || fromDate || toDate || (localWarehouseId && localWarehouseId !== "all"))
                       ? "No outbound stock movements found matching the selected filters."
@@ -1245,27 +1247,15 @@ export function StockOutPage() {
                           )}
                         </div>
                       ) : m.organization_name ? (
-                        <div className="flex flex-col items-start gap-0.5">
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
-                            {m.organization_name}
-                          </span>
-                          {m.stock_out_purpose && (
-                            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">
-                              {m.stock_out_purpose}
-                            </span>
-                          )}
-                        </div>
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+                          {m.organization_name}
+                        </span>
                       ) : m.customer_name ? (
                         <div className="flex flex-col items-start gap-0.5">
                           <span className="font-medium text-slate-700 flex items-center gap-1">
                             <UserCheck size={12} className="shrink-0 text-slate-400" />
                             {m.customer_name}
                           </span>
-                          {m.stock_out_purpose && (
-                            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">
-                              {m.stock_out_purpose}
-                            </span>
-                          )}
                           {m.is_cross_project && (
                             <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200 mt-0.5" title={`Originally earmarked for ${m.allocated_project_name || "another project"}`}>
                               <AlertCircle size={10} className="shrink-0 text-rose-600" />
@@ -1273,8 +1263,21 @@ export function StockOutPage() {
                             </span>
                           )}
                         </div>
-                      ) : m.stock_out_purpose ? (
-                        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">
+                      ) : (
+                        <span className="text-slate-400">—</span>
+                      )}
+                    </Td>
+                    <Td className="text-xs">
+                      {m.stock_out_purpose ? (
+                        <span
+                          className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border ${
+                            m.stock_out_purpose === "Sale"
+                              ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                              : m.stock_out_purpose === "Test"
+                              ? "bg-amber-50 text-amber-700 border-amber-200"
+                              : "bg-indigo-50 text-indigo-700 border-indigo-200"
+                          }`}
+                        >
                           {m.stock_out_purpose}
                         </span>
                       ) : (
