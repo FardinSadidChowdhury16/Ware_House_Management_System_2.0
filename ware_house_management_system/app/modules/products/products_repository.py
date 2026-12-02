@@ -466,18 +466,37 @@ class ProductsRepository:
             enrich_variants_with_warehouses([v], self.db)
         return v
 
-    def generate_next_product_code(self) -> str:
-        """Generate the next sequential 6-digit product code (000001 to 999999)."""
+    def generate_next_product_code(self, group_code: str = "SM", origin_code: str = "LOC") -> str:
+        """Generate the next sequential product code: GL-<SR|SM>-<LOC|IMP>-<000001..999999>."""
+        g = str(group_code or "SM").strip().upper()
+        if g in ("SOL ROOF", "SR"):
+            g = "SR"
+        else:
+            g = "SM"
+
+        o = str(origin_code or "LOC").strip().upper()
+        if o in ("IMPORTED", "IMPORTED PRODUCT", "IMP"):
+            o = "IMP"
+        else:
+            o = "LOC"
+
         rows = self.db.query(Product.product_code).filter(Product.product_code.isnot(None)).all()
         max_num = 0
         for (code,) in rows:
-            if code and re.fullmatch(r"\d{6}", str(code).strip()):
-                val = int(str(code).strip())
+            s = str(code).strip()
+            m_prefixed = re.fullmatch(r"GL-(?:SR|SM)-(?:LOC|IMP)-(\d{6})", s, re.IGNORECASE)
+            if m_prefixed:
+                val = int(m_prefixed.group(1))
                 if val > max_num:
                     max_num = val
+            elif re.fullmatch(r"\d{6}", s):
+                val = int(s)
+                if val > max_num:
+                    max_num = val
+
         next_num = max_num + 1
         while next_num <= 999999:
-            candidate = f"{next_num:06d}"
+            candidate = f"GL-{g}-{o}-{next_num:06d}"
             if not self.get_product_by_code(candidate):
                 return candidate
             next_num += 1
@@ -486,10 +505,13 @@ class ProductsRepository:
     def create_product_with_variants(self, product_in: ProductCreate) -> Product:
         from sqlalchemy.exc import IntegrityError
 
+        group_code = getattr(product_in, "product_group", "SM") or "SM"
+        origin_code = getattr(product_in, "product_origin", "LOC") or "LOC"
+
         max_attempts = 5
         product = None
         for attempt in range(max_attempts):
-            code = self.generate_next_product_code()
+            code = self.generate_next_product_code(group_code=group_code, origin_code=origin_code)
             product = Product(
                 name=product_in.name,
                 product_code=code,

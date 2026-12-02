@@ -233,6 +233,8 @@ export const productsApi = {
         ? (payload.sku || payload.product_code).trim().toUpperCase()
         : null,
       category_id: payload.category_id ? Number(payload.category_id) : 1,
+      product_group: payload.product_group || "SM",
+      product_origin: payload.product_origin || "LOC",
       tracking_type,
       min_stock_level: Number(payload.min || payload.min_stock_level) || 0,
       status: payload.status || "active",

@@ -166,6 +166,8 @@ class ProductBase(BaseModel):
 
 
 class ProductCreate(ProductBase):
+    product_group: Optional[str] = "SM"
+    product_origin: Optional[str] = "LOC"
     # variants কে Optional এবং ডিফল্ট ফাঁকা লিস্ট করা হলো
     variants: Optional[List[ProductVariantCreate]] = []
 

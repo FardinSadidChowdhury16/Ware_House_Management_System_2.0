@@ -750,6 +750,8 @@ export function ProductsPage() {
   const [productForm, setProductForm] = useState({
     name: "",
     category_id: null,
+    product_group: "SM",
+    product_origin: "LOC",
     tracking: "Serialized",
     min: "0",
     status: "active",
@@ -1049,6 +1051,8 @@ export function ProductsPage() {
     setProductForm({
       name: "",
       category_id: productTypes[0]?.id || null,
+      product_group: "SM",
+      product_origin: "LOC",
       tracking: "Serialized",
       min: "0",
       status: "active",
@@ -1077,6 +1081,8 @@ export function ProductsPage() {
       await createProduct({
         name: productForm.name.trim(),
         category_id: productForm.category_id,
+        product_group: productForm.product_group,
+        product_origin: productForm.product_origin,
         tracking: productForm.tracking,
         min: Number(productForm.min) || 0,
         status: productForm.status,
@@ -2469,6 +2475,28 @@ export function ProductsPage() {
                   onDeleteType={handleDeleteCategory}
                 />
               </Field>
+              <div className="grid grid-cols-2 gap-4">
+                <Field label="Product Group *">
+                  <Select
+                    value={productForm.product_group}
+                    onChange={(v) => setProductForm({ ...productForm, product_group: v })}
+                    options={[
+                      { value: "SM", label: "Sol Mobility (SM)" },
+                      { value: "SR", label: "Sol Roof (SR)" },
+                    ]}
+                  />
+                </Field>
+                <Field label="Product Type *">
+                  <Select
+                    value={productForm.product_origin}
+                    onChange={(v) => setProductForm({ ...productForm, product_origin: v })}
+                    options={[
+                      { value: "LOC", label: "Local Product (LOC)" },
+                      { value: "IMP", label: "Imported Product (IMP)" },
+                    ]}
+                  />
+                </Field>
+              </div>
               <Field label="Tracking Type *">
                 <TrackingToggle
                   value={productForm.tracking}
@@ -2508,6 +2536,19 @@ export function ProductsPage() {
                     <span className="text-slate-400 text-xs">Category</span>
                     <p className="font-medium text-slate-800">
                       {productTypes.find((t) => t.id === productForm.category_id)?.name || "—"}
+                    </p>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 text-xs">Group / Type</span>
+                    <p className="font-medium text-slate-800">
+                      {productForm.product_group === "SR" ? "Sol Roof (SR)" : "Sol Mobility (SM)"} •{" "}
+                      {productForm.product_origin === "IMP" ? "Imported (IMP)" : "Local (LOC)"}
+                    </p>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 text-xs">Code Prefix</span>
+                    <p className="font-mono font-semibold text-indigo-700">
+                      GL-{productForm.product_group}-{productForm.product_origin}-XXXXXX
                     </p>
                   </div>
                   <div>
