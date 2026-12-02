@@ -520,9 +520,9 @@ export function NewStockOutPage() {
             </Field>
           </div>
 
-          {/* Row 2: Notes & Attachment (12-column balanced row) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-end">
-            <Field label="Notes / Remarks" className="lg:col-span-6">
+          {/* Row 2: Notes & Attachment (same column ratio as Row 1) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 items-end">
+            <Field label="Notes / Remarks">
               <TextInput
                 value={note}
                 onChange={setNote}
@@ -530,7 +530,7 @@ export function NewStockOutPage() {
               />
             </Field>
 
-            <Field label="Attachment (DO / Gate Pass / Photo)" className="lg:col-span-6">
+            <Field label="Attachment (DO / Gate Pass / Photo)">
               <FileUploadField
                 compact
                 label=""
