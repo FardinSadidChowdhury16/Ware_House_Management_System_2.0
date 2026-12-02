@@ -12,6 +12,7 @@ import {
   Package,
   UserCheck,
   FolderKanban,
+  Landmark,
 } from "lucide-react";
 import {
   Card,
@@ -381,8 +382,8 @@ export function NewStockOutPage() {
             </h3>
           </div>
 
-          {/* Row 1: Warehouse, Destination Type, Target, Purpose, Reference (5 equal columns) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 items-end">
+          {/* Row 1: Warehouse, Destination (with Customer/Project/Org toggle), Purpose, Reference */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 items-end">
             <Field label="Source Warehouse *">
               <Select
                 value={warehouseId}
@@ -395,52 +396,60 @@ export function NewStockOutPage() {
               />
             </Field>
 
-            <Field label="Dispatch To *">
-              <Select
-                value={destinationType}
-                onChange={(val) => {
-                  setDestinationType(val);
-                  if (val !== "customer") {
-                    setCustomerId("");
-                    setCustomerName("");
-                  }
-                  if (val !== "project") setProjectId("");
-                  if (val !== "organization") setOrganizationId("");
-                }}
-                options={[
-                  { value: "customer", label: "Customer" },
-                  { value: "project", label: "Project" },
-                  { value: "organization", label: "Organization" },
-                ]}
-              />
-            </Field>
-
             <div className="min-w-0">
-              <div className="flex items-center justify-between mb-1.5">
+              <div className="flex items-center justify-between gap-1 mb-1">
                 <label className="text-xs font-medium text-slate-600 truncate">
-                  {destinationType === "project"
-                    ? "Target Project *"
-                    : destinationType === "organization"
-                    ? "Target Organization *"
-                    : "Customer"}
+                  Destination *
                 </label>
-                {destinationType === "customer" && (
+                <div className="inline-flex p-0.5 bg-slate-200/80 rounded-md text-[10px] font-medium shrink-0">
                   <button
                     type="button"
                     onClick={() => {
-                      if (customerInputMode === "select") {
-                        setCustomerInputMode("manual");
-                        setCustomerId("");
-                      } else {
-                        setCustomerInputMode("select");
-                        setCustomerName("");
-                      }
+                      setDestinationType("customer");
+                      setProjectId("");
+                      setOrganizationId("");
                     }}
-                    className="text-[11px] text-blue-600 hover:underline font-medium shrink-0 cursor-pointer"
+                    className={`px-1.5 py-0.5 rounded flex items-center gap-0.5 cursor-pointer ${
+                      destinationType === "customer"
+                        ? "bg-white text-blue-600 shadow-xs font-semibold"
+                        : "text-slate-600"
+                    }`}
                   >
-                    {customerInputMode === "select" ? "Manual" : "Select"}
+                    <UserCheck size={10} /> Customer
                   </button>
-                )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDestinationType("project");
+                      setCustomerId("");
+                      setCustomerName("");
+                      setOrganizationId("");
+                    }}
+                    className={`px-1.5 py-0.5 rounded flex items-center gap-0.5 cursor-pointer ${
+                      destinationType === "project"
+                        ? "bg-white text-indigo-600 shadow-xs font-semibold"
+                        : "text-slate-600"
+                    }`}
+                  >
+                    <FolderKanban size={10} /> Project
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDestinationType("organization");
+                      setCustomerId("");
+                      setCustomerName("");
+                      setProjectId("");
+                    }}
+                    className={`px-1.5 py-0.5 rounded flex items-center gap-0.5 cursor-pointer ${
+                      destinationType === "organization"
+                        ? "bg-white text-amber-700 shadow-xs font-semibold"
+                        : "text-slate-600"
+                    }`}
+                  >
+                    <Landmark size={10} /> Org
+                  </button>
+                </div>
               </div>
 
               {destinationType === "customer" ? (
@@ -475,6 +484,21 @@ export function NewStockOutPage() {
                       <Info size={15} />
                     </button>
                   )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (customerInputMode === "select") {
+                        setCustomerInputMode("manual");
+                        setCustomerId("");
+                      } else {
+                        setCustomerInputMode("select");
+                        setCustomerName("");
+                      }
+                    }}
+                    className="text-[11px] text-blue-600 hover:underline font-medium shrink-0 cursor-pointer"
+                  >
+                    {customerInputMode === "select" ? "Manual" : "Select"}
+                  </button>
                 </div>
               ) : destinationType === "project" ? (
                 <Select
@@ -520,8 +544,8 @@ export function NewStockOutPage() {
             </Field>
           </div>
 
-          {/* Row 2: Notes & Attachment (same column ratio as Row 1) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 items-end">
+          {/* Row 2: Notes & Attachment (same 4-column ratio as Row 1) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 items-end">
             <Field label="Notes / Remarks">
               <TextInput
                 value={note}
