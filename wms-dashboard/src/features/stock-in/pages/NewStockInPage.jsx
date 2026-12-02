@@ -110,7 +110,6 @@ export function NewStockInPage() {
   const [projectId, setProjectId] = useState("");
   const [projects, setProjects] = useState([]);
   const [referenceNumber, setReferenceNumber] = useState("");
-  const [glCode, setGlCode] = useState("");
   const [lcNumber, setLcNumber] = useState("");
   const [batchNumber, setBatchNumber] = useState("");
   const [note, setNote] = useState("");
@@ -286,7 +285,6 @@ export function NewStockInPage() {
         supplier_id: supplierId ? Number(supplierId) : undefined,
         project_id: projectId ? Number(projectId) : undefined,
         reference_number: referenceNumber.trim() || undefined,
-        gl_code: glCode.trim() || undefined,
         lc_number: lcNumber.trim() || undefined,
         batch_number: batchNumber.trim() || undefined,
         note: note.trim() || undefined,
@@ -408,17 +406,9 @@ export function NewStockInPage() {
             </Field>
           </div>
 
-          {/* Row 2: Accounting Codes, Notes & Attachment (12-column balanced row) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-end">
-            <Field label="GL Code" className="lg:col-span-2">
-              <TextInput
-                value={glCode}
-                onChange={setGlCode}
-                placeholder="GL-10045"
-              />
-            </Field>
-
-            <Field label="LC Number" className="lg:col-span-2">
+          {/* Row 2: LC, Batch, Notes & Attachment (4 balanced columns) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 items-end">
+            <Field label="LC Number">
               <TextInput
                 value={lcNumber}
                 onChange={setLcNumber}
@@ -426,7 +416,7 @@ export function NewStockInPage() {
               />
             </Field>
 
-            <Field label="Batch Number" className="lg:col-span-2">
+            <Field label="Batch Number">
               <TextInput
                 value={batchNumber}
                 onChange={setBatchNumber}
@@ -434,7 +424,7 @@ export function NewStockInPage() {
               />
             </Field>
 
-            <Field label="Notes / Remarks" className="lg:col-span-3">
+            <Field label="Notes / Remarks">
               <TextInput
                 value={note}
                 onChange={setNote}
@@ -442,7 +432,7 @@ export function NewStockInPage() {
               />
             </Field>
 
-            <Field label="Attachment (Chalan / PO / Photo)" className="lg:col-span-3">
+            <Field label="Attachment (Chalan / PO / Photo)">
               <FileUploadField
                 compact
                 label=""
