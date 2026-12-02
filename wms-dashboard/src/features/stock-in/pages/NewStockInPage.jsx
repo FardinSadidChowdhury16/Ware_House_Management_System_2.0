@@ -112,6 +112,7 @@ export function NewStockInPage() {
   const [referenceNumber, setReferenceNumber] = useState("");
   const [lcNumber, setLcNumber] = useState("");
   const [batchNumber, setBatchNumber] = useState("");
+  const [stockInType, setStockInType] = useState("Sellable battery");
   const [note, setNote] = useState("");
   const [attachmentUrl, setAttachmentUrl] = useState("");
   const [showSupplierDetail, setShowSupplierDetail] = useState(false);
@@ -287,6 +288,7 @@ export function NewStockInPage() {
         reference_number: referenceNumber.trim() || undefined,
         lc_number: lcNumber.trim() || undefined,
         batch_number: batchNumber.trim() || undefined,
+        stock_in_type: stockInType,
         note: note.trim() || undefined,
         attachment_url: attachmentUrl || undefined,
         items: formattedItems,
@@ -335,8 +337,8 @@ export function NewStockInPage() {
       {/* Card 1: Compact Single-Row Receipt Info */}
       <Card>
         <div className="p-3">
-          {/* Single Row: All 8 Receipt & Accounting Fields */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-2 items-end">
+          {/* Single Row: All 9 Receipt Fields */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-9 gap-2 items-end">
             <Field label="Warehouse *">
               <Select
                 value={warehouseId}
@@ -412,6 +414,18 @@ export function NewStockInPage() {
                 value={batchNumber}
                 onChange={setBatchNumber}
                 placeholder="BATCH-01"
+              />
+            </Field>
+
+            <Field label="Stock Type *">
+              <Select
+                value={stockInType}
+                onChange={setStockInType}
+                options={[
+                  { value: "Sellable battery", label: "Sellable battery" },
+                  { value: "Testing battery", label: "Testing battery" },
+                  { value: "Service battery", label: "Service battery" },
+                ]}
               />
             </Field>
 

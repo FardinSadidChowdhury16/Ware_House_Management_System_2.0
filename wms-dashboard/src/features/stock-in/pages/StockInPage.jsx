@@ -678,6 +678,7 @@ export function StockInPage() {
                 { label: "Quantity", value: (m) => m.quantity ?? m.qty ?? 1 },
                 { label: "Cost Price", value: (m) => Number(m.unit_price || 0).toFixed(2) },
                 { label: "Total Value", value: (m) => Number(m.total_price || 0).toFixed(2) },
+                { label: "Stock Type", value: (m) => m.stock_in_type || "—" },
                 { label: "Warehouse", value: (m) => m.warehouse_name || m.destination_warehouse_name || "—" },
                 { label: "Supplier", value: (m) => m.supplier_name || "—" },
                 { label: "Status", key: "status" },
@@ -722,6 +723,7 @@ export function StockInPage() {
                 <Th>Item</Th>
                 <Th>Qty</Th>
                 <Th className="text-right">Cost Price</Th>
+                <Th>Stock Type</Th>
                 <Th>Destination WH</Th>
                 <Th>Supplier</Th>
                 <Th className="text-right">Action</Th>
@@ -730,13 +732,13 @@ export function StockInPage() {
             <tbody>
               {isLoadingMovements ? (
                 <tr>
-                  <td colSpan={8} className="text-center py-10 text-sm text-slate-400">
+                  <td colSpan={9} className="text-center py-10 text-sm text-slate-400">
                     Loading stock movements...
                   </td>
                 </tr>
               ) : movements.length === 0 ? (
                 <EmptyTable 
-                  cols={8} 
+                  cols={9} 
                   message={
                     (search || fromDate || toDate || selectedWarehouseId)
                       ? "No stock movements found matching the selected filters."
@@ -775,6 +777,23 @@ export function StockInPage() {
                         <div className="wms-mono text-[10px] text-slate-400">
                           Total: ৳{Number(m.total_price || 0).toLocaleString()}
                         </div>
+                      )}
+                    </Td>
+                    <Td className="text-xs">
+                      {m.stock_in_type ? (
+                        <span
+                          className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border ${
+                            m.stock_in_type === "Sellable battery"
+                              ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                              : m.stock_in_type === "Testing battery"
+                              ? "bg-amber-50 text-amber-700 border-amber-200"
+                              : "bg-blue-50 text-blue-700 border-blue-200"
+                          }`}
+                        >
+                          {m.stock_in_type}
+                        </span>
+                      ) : (
+                        <span className="text-slate-400">—</span>
                       )}
                     </Td>
                     <Td className="text-xs font-medium text-slate-700">

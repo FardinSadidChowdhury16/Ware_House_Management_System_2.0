@@ -255,6 +255,7 @@ class InventoryService:
                         gl_code=getattr(data, "gl_code", None),
                         lc_number=getattr(data, "lc_number", None),
                         batch_number=getattr(data, "batch_number", None),
+                        stock_in_type=getattr(data, "stock_in_type", None),
                         note=combined_note,
                         attachment_url=data.attachment_url,
                     )
@@ -286,6 +287,7 @@ class InventoryService:
                     gl_code=getattr(data, "gl_code", None),
                     lc_number=getattr(data, "lc_number", None),
                     batch_number=getattr(data, "batch_number", None),
+                    stock_in_type=getattr(data, "stock_in_type", None),
                     note=combined_note,
                     attachment_url=data.attachment_url,
                 )
@@ -472,6 +474,7 @@ class InventoryService:
                     gl_code=getattr(data, "gl_code", None),
                     lc_number=getattr(data, "lc_number", None),
                     batch_number=getattr(data, "batch_number", None),
+                    stock_in_type=getattr(data, "stock_in_type", None),
                     note=combined_note,
                     attachment_url=data.attachment_url,
                 )

@@ -464,6 +464,7 @@ class InventoryRepository:
                 "customer_name": customer.name if customer else None,
                 "organization_id": getattr(m, "organization_id", None),
                 "organization_name": org.name if org else None,
+                "stock_in_type": getattr(m, "stock_in_type", None),
                 "stock_out_purpose": getattr(m, "stock_out_purpose", None),
                 "project_id": getattr(m, "project_id", None),
                 "project_name": project.name if project else None,

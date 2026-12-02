@@ -136,6 +136,7 @@ class StockMovement(Base):
     project_id = Column(Integer, ForeignKey("projects.id", ondelete="SET NULL"), nullable=True, index=True)
     allocated_project_id = Column(Integer, ForeignKey("projects.id", ondelete="SET NULL"), nullable=True, index=True)
     is_cross_project = Column(Boolean, default=False, nullable=True, index=True)
+    stock_in_type = Column(String(50), nullable=True, index=True)
     stock_out_purpose = Column(String(50), nullable=True, index=True)
     reference_type = Column(String(50), nullable=True)
     reference_id = Column(Integer, nullable=True)
