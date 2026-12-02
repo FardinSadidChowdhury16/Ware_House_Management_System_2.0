@@ -19,7 +19,7 @@ import {
   StatCard,
   TextInput,
   Modal,
-  FilterChips,
+  Select,
   SearchBox,
   Toolbar,
   EmptyTable,
@@ -179,7 +179,7 @@ export function OrganizationsPage() {
       </div>
 
       <Toolbar
-        right={
+        action={
           <div className="flex items-center gap-2">
             <ExportCSVButton
               filename="organizations"
@@ -207,10 +207,15 @@ export function OrganizationsPage() {
           onChange={setSearch}
           placeholder="Search by org name, address, contact person, number, email..."
         />
-        <FilterChips
-          options={["All", "Active", "Inactive"]}
+        <Select
           value={statusFilter}
           onChange={setStatusFilter}
+          options={[
+            { value: "All", label: "All Status" },
+            { value: "Active", label: "Active" },
+            { value: "Inactive", label: "Inactive" },
+          ]}
+          className="w-auto min-w-32 text-xs py-1.5"
         />
       </Toolbar>
 
