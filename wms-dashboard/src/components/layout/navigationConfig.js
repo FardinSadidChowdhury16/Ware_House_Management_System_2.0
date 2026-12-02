@@ -169,6 +169,15 @@ export function hasPermission(user, permission) {
   });
 }
 
+export function hasStrictPermission(user, permission) {
+  if (!permission) return true;
+  const perms = user?.permissions || user?.role?.permissions || user?.roleObject?.permissions || [];
+  return perms.some((item) => {
+    const permissionName = typeof item === "string" ? item : item?.name;
+    return permissionName === permission;
+  });
+}
+
 export function filterNavigationByPermissions(nav, user) {
   return nav
     .map((group) => ({

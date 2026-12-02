@@ -18,7 +18,7 @@ from app.core.dependencies import get_db, get_current_user
 from app.models.access_control import User, Role
 
 
-def require_permission(permission_name: str):
+def require_permission(permission_name: str, strict: bool = False):
     """
     Returns a FastAPI dependency that:
     1. Verifies the user is authenticated (via get_current_user)
@@ -43,10 +43,11 @@ def require_permission(permission_name: str):
                 detail=f"Access denied: permission '{permission_name}' required.",
             )
 
-        # Admin bypass
-        role_name = (user.role.name or "").lower()
-        if role_name in ["admin", "administrator", "super administrator", "superadmin"]:
-            return user
+        # Admin bypass (skipped when strict=True)
+        if not strict:
+            role_name = (user.role.name or "").lower()
+            if role_name in ["admin", "administrator", "super administrator", "superadmin"]:
+                return user
 
         user_permission_names = {p.name for p in user.role.permissions}
         if permission_name not in user_permission_names:

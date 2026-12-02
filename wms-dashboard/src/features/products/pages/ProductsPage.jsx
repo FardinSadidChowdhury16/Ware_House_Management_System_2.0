@@ -56,7 +56,7 @@ import { useProducts, useVariants } from "../hooks/useProducts.js";
 import { productsApi } from "../api/productsApi.js";
 import { useWarehouseFilter } from "../../../app/context/WarehouseFilterContext.jsx";
 import { useAuth } from "../../auth/hooks/useAuth.js";
-import { hasPermission } from "../../../components/layout/navigationConfig.js";
+import { hasPermission, hasStrictPermission } from "../../../components/layout/navigationConfig.js";
 import { useColumnVisibility } from "../../../shared/hooks/useColumnVisibility.js";
 import { exportToCSV } from "../../../shared/utils/csvExport.js";
 import { BatchUpdateVariantsModal } from "../components/BatchUpdateVariantsModal.jsx";
@@ -356,7 +356,7 @@ function StatusToggle({ value, onChange }) {
 function CategorySelect({ productTypes, value, onChange, onAddNew, onEditType, onDeleteType }) {
   const { isAdmin, user } = useAuth();
   const canWrite = isAdmin || hasPermission(user, "product_write");
-  const canManageCategory = isAdmin || hasPermission(user, "category_write");
+  const canManageCategory = hasStrictPermission(user, "category_write");
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const ref = useRef(null);
@@ -561,7 +561,7 @@ export function ProductsPage() {
   const navigate = useNavigate();
   const { isAdmin, user } = useAuth();
   const canWrite = isAdmin || hasPermission(user, "product_write");
-  const canManageCategory = isAdmin || hasPermission(user, "category_write");
+  const canManageCategory = hasStrictPermission(user, "category_write");
   const { confirm } = useConfirm();
   const queryClient = useQueryClient();
   // ── Product List filters & pagination (Backend-driven) ──
