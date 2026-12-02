@@ -189,6 +189,10 @@ class InventoryService:
             elif variant and variant.cost_price is not None:
                 effective_unit_price = float(variant.cost_price)
 
+            if getattr(item, "selling_price", None) is not None and variant is not None:
+                variant.selling_price = float(item.selling_price)
+                self.db.add(variant)
+
             is_serialized = product.tracking_type.value == "serialized" if hasattr(product.tracking_type, "value") else product.tracking_type == "serialized"
 
             if is_serialized:

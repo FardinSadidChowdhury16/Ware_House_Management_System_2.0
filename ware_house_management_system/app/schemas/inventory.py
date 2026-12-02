@@ -96,6 +96,7 @@ class StockInLineItem(BaseModel):
     variant_id: Optional[int] = None
     quantity: int = 1
     cost_price: Optional[float] = None
+    selling_price: Optional[float] = None
     serial_numbers: Optional[List[str]] = None  # for serialized products
     warranty_start: Optional[date] = None
     warranty_end: Optional[date] = None

@@ -676,7 +676,7 @@ export function StockInPage() {
                 { label: "Product Code", key: "product_code" },
                 { label: "Barcode / Item", value: (m) => m.barcode || m.variant_name || "—" },
                 { label: "Quantity", value: (m) => m.quantity ?? m.qty ?? 1 },
-                { label: "Buy Value", value: (m) => Number(m.unit_price || 0).toFixed(2) },
+                { label: "Cost Price", value: (m) => Number(m.unit_price || 0).toFixed(2) },
                 { label: "Total Value", value: (m) => Number(m.total_price || 0).toFixed(2) },
                 { label: "Warehouse", value: (m) => m.warehouse_name || m.destination_warehouse_name || "—" },
                 { label: "Supplier", value: (m) => m.supplier_name || "—" },
@@ -721,7 +721,7 @@ export function StockInPage() {
                 <Th>Product</Th>
                 <Th>Item</Th>
                 <Th>Qty</Th>
-                <Th className="text-right">Buy Value</Th>
+                <Th className="text-right">Cost Price</Th>
                 <Th>Destination WH</Th>
                 <Th>Supplier</Th>
                 <Th className="text-right">Action</Th>
