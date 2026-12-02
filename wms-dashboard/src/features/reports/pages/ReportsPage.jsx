@@ -101,8 +101,8 @@ function serviceStatusClass(status) {
 function MovementBadge({ type }) {
   const norm = String(type || "").toLowerCase();
   const map = {
-    purchase_in: { color: "emerald", label: "Purchase In" },
-    sale_out: { color: "rose", label: "Sale Out" },
+    purchase_in: { color: "emerald", label: "Stock In" },
+    sale_out: { color: "rose", label: "Stock Out" },
     transfer_out: { color: "purple", label: "Transfer Out" },
     transfer_in: { color: "indigo", label: "Transfer In" },
     adjustment_in: { color: "amber", label: "Adjustment In" },
@@ -1114,8 +1114,8 @@ export function ReportsPage({ initialReport = "stock_summary" }) {
               onChange={(v) => { setMovementTypeFilter(v); setMovementPage(1); }}
               options={[
                 { label: "All Movements", value: "" },
-                { label: "Purchase In", value: "purchase_in" },
-                { label: "Sale Out", value: "sale_out" },
+                { label: "Stock In", value: "purchase_in" },
+                { label: "Stock Out", value: "sale_out" },
                 { label: "Transfer In", value: "transfer_in" },
                 { label: "Transfer Out", value: "transfer_out" },
                 { label: "Adjustment", value: "adjustment_in" },

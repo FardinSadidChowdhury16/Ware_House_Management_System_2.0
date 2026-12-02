@@ -164,10 +164,15 @@ def enrich_variants_with_warehouses(
                     if m_match:
                         ref_num = m_match.group(1).strip()
 
+                m_display = (
+                    "Stock In"
+                    if m_type.lower() == "purchase_in"
+                    else ("Stock Out" if m_type.lower() == "sale_out" else m_type.replace("_", " ").title())
+                )
                 m_dict = {
                     "id": m.id,
                     "movement_type": m_type,
-                    "movement_type_display": m_type.replace("_", " ").title(),
+                    "movement_type_display": m_display,
                     "quantity": m.quantity,
                     "from_warehouse_id": m.from_warehouse_id,
                     "from_warehouse_name": wh_map.get(m.from_warehouse_id),
