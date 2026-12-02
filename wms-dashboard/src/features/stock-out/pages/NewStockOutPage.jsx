@@ -103,8 +103,6 @@ export function NewStockOutPage() {
   const [warehouseId, setWarehouseId] = useState("");
   const [destinationType, setDestinationType] = useState("customer"); // "customer" | "project" | "organization"
   const [customerId, setCustomerId] = useState("");
-  const [customerName, setCustomerName] = useState("");
-  const [customerInputMode, setCustomerInputMode] = useState("select");
   const [projectId, setProjectId] = useState("");
   const [organizationId, setOrganizationId] = useState("");
   const [stockOutPurpose, setStockOutPurpose] = useState("Sale");
@@ -325,7 +323,6 @@ export function NewStockOutPage() {
         payload.organization_id = Number(organizationId);
       } else {
         if (customerId) payload.customer_id = Number(customerId);
-        if (customerName.trim()) payload.customer_name = customerName.trim();
       }
 
       await createStockOut(payload);
@@ -422,7 +419,6 @@ export function NewStockOutPage() {
                     onClick={() => {
                       setDestinationType("project");
                       setCustomerId("");
-                      setCustomerName("");
                       setOrganizationId("");
                     }}
                     className={`px-1.5 py-0.5 rounded flex items-center gap-0.5 cursor-pointer ${
@@ -438,7 +434,6 @@ export function NewStockOutPage() {
                     onClick={() => {
                       setDestinationType("organization");
                       setCustomerId("");
-                      setCustomerName("");
                       setProjectId("");
                     }}
                     className={`px-1.5 py-0.5 rounded flex items-center gap-0.5 cursor-pointer ${
@@ -455,27 +450,19 @@ export function NewStockOutPage() {
               {destinationType === "customer" ? (
                 <div className="flex items-center gap-1.5">
                   <div className="flex-1 min-w-0">
-                    {customerInputMode === "select" ? (
-                      <Select
-                        value={customerId}
-                        onChange={setCustomerId}
-                        options={[
-                          { label: "— Walk-in / Optional —", value: "" },
-                          ...customers.map((c) => ({
-                            label: c.name,
-                            value: String(c.id),
-                          })),
-                        ]}
-                      />
-                    ) : (
-                      <TextInput
-                        value={customerName}
-                        onChange={setCustomerName}
-                        placeholder="Type customer name..."
-                      />
-                    )}
+                    <Select
+                      value={customerId}
+                      onChange={setCustomerId}
+                      options={[
+                        { label: "— Walk-in / Optional Customer —", value: "" },
+                        ...customers.map((c) => ({
+                          label: c.name,
+                          value: String(c.id),
+                        })),
+                      ]}
+                    />
                   </div>
-                  {customerInputMode === "select" && customerId && (
+                  {customerId && (
                     <button
                       type="button"
                       onClick={() => setShowCustomerDetail(true)}
@@ -484,21 +471,6 @@ export function NewStockOutPage() {
                       <Info size={15} />
                     </button>
                   )}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (customerInputMode === "select") {
-                        setCustomerInputMode("manual");
-                        setCustomerId("");
-                      } else {
-                        setCustomerInputMode("select");
-                        setCustomerName("");
-                      }
-                    }}
-                    className="text-[11px] text-blue-600 hover:underline font-medium shrink-0 cursor-pointer"
-                  >
-                    {customerInputMode === "select" ? "Manual" : "Select"}
-                  </button>
                 </div>
               ) : destinationType === "project" ? (
                 <Select
