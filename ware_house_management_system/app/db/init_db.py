@@ -129,6 +129,8 @@ def init_db(db: Session) -> None:
         from app.models.party import Organization
         Organization.__table__.create(bind=get_engine(), checkfirst=True)
         db.execute(text("ALTER TABLE stock_movements ADD COLUMN IF NOT EXISTS unit_price NUMERIC(12, 2)"))
+        db.execute(text("ALTER TABLE stock_movements ADD COLUMN IF NOT EXISTS organization_id INTEGER REFERENCES organizations(id) ON DELETE SET NULL"))
+        db.execute(text("ALTER TABLE stock_movements ADD COLUMN IF NOT EXISTS stock_out_purpose VARCHAR(50)"))
         db.execute(text("ALTER TABLE product_variants ADD COLUMN IF NOT EXISTS quantity INTEGER DEFAULT 1"))
         db.commit()
     except Exception:

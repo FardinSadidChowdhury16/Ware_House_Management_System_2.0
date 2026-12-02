@@ -30,6 +30,7 @@ import { Field } from "../../../components/ui/Field.jsx";
 import { useWarehouseFilter } from "../../../app/context/WarehouseFilterContext.jsx";
 import { useStockOut } from "../hooks/useStockOut.js";
 import { stockOutApi } from "../api/stockOutApi.js";
+import { useOrganizations } from "../../organizations/hooks/useOrganizations.js";
 
 function CustomerDetailModal({ isOpen, onClose, customerId, customers }) {
   const [detail, setDetail] = useState(null);
@@ -95,14 +96,17 @@ export function NewStockOutPage() {
   const navigate = useNavigate();
   const { selectedWarehouseId } = useWarehouseFilter();
   const { warehouses, customers, projects = [], createStockOut, isCreating } = useStockOut({});
+  const { organizations = [] } = useOrganizations();
   const { showToast } = useToast();
 
   const [warehouseId, setWarehouseId] = useState("");
-  const [destinationType, setDestinationType] = useState("customer"); // "customer" | "project"
+  const [destinationType, setDestinationType] = useState("customer"); // "customer" | "project" | "organization"
   const [customerId, setCustomerId] = useState("");
   const [customerName, setCustomerName] = useState("");
   const [customerInputMode, setCustomerInputMode] = useState("select");
   const [projectId, setProjectId] = useState("");
+  const [organizationId, setOrganizationId] = useState("");
+  const [stockOutPurpose, setStockOutPurpose] = useState("SELL");
   const [referenceNumber, setReferenceNumber] = useState("");
   const [note, setNote] = useState("");
   const [attachmentUrl, setAttachmentUrl] = useState("");
@@ -253,6 +257,10 @@ export function NewStockOutPage() {
       showToast({ title: "Validation Error", message: "Please select a target project", type: "error" });
       return;
     }
+    if (destinationType === "organization" && !organizationId) {
+      showToast({ title: "Validation Error", message: "Please select a target organization", type: "error" });
+      return;
+    }
     if (items.length === 0) {
       showToast({ title: "No Items Added", message: "Please scan and add at least one product.", type: "error" });
       scanInputRef.current?.focus();
@@ -303,6 +311,7 @@ export function NewStockOutPage() {
     try {
       const payload = {
         warehouse_id: Number(warehouseId),
+        stock_out_purpose: stockOutPurpose,
         reference_number: referenceNumber.trim() || undefined,
         note: note.trim() || undefined,
         attachment_url: attachmentUrl || undefined,
@@ -311,6 +320,8 @@ export function NewStockOutPage() {
 
       if (destinationType === "project") {
         payload.project_id = Number(projectId);
+      } else if (destinationType === "organization") {
+        payload.organization_id = Number(organizationId);
       } else {
         if (customerId) payload.customer_id = Number(customerId);
         if (customerName.trim()) payload.customer_name = customerName.trim();
@@ -370,7 +381,7 @@ export function NewStockOutPage() {
             </h3>
           </div>
 
-          {/* Row 1: Warehouse, Destination, Reference (12-column balanced row) */}
+          {/* Row 1: Warehouse, Destination Type, Target, Purpose, Reference (12-column balanced row) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-end">
             <Field label="Source Warehouse *" className="lg:col-span-3">
               <Select
@@ -384,43 +395,52 @@ export function NewStockOutPage() {
               />
             </Field>
 
-            {/* Dispatch Destination: Customer vs Project */}
-            <div className="lg:col-span-5 min-w-0">
-              <div className="flex items-center justify-between mb-1">
+            <Field label="Dispatch To *" className="lg:col-span-2">
+              <Select
+                value={destinationType}
+                onChange={(val) => {
+                  setDestinationType(val);
+                  if (val !== "customer") {
+                    setCustomerId("");
+                    setCustomerName("");
+                  }
+                  if (val !== "project") setProjectId("");
+                  if (val !== "organization") setOrganizationId("");
+                }}
+                options={[
+                  { value: "customer", label: "Customer" },
+                  { value: "project", label: "Project" },
+                  { value: "organization", label: "Organization" },
+                ]}
+              />
+            </Field>
+
+            <div className="lg:col-span-3 min-w-0">
+              <div className="flex items-center justify-between mb-1.5">
                 <label className="text-xs font-medium text-slate-600 truncate">
-                  Dispatch Destination *
+                  {destinationType === "project"
+                    ? "Target Project *"
+                    : destinationType === "organization"
+                    ? "Target Organization *"
+                    : "Customer"}
                 </label>
-                <div className="inline-flex p-0.5 bg-slate-200/80 rounded-md text-[11px] font-medium">
+                {destinationType === "customer" && (
                   <button
                     type="button"
                     onClick={() => {
-                      setDestinationType("customer");
-                      setProjectId("");
+                      if (customerInputMode === "select") {
+                        setCustomerInputMode("manual");
+                        setCustomerId("");
+                      } else {
+                        setCustomerInputMode("select");
+                        setCustomerName("");
+                      }
                     }}
-                    className={`px-2 py-0.5 rounded flex items-center gap-1 cursor-pointer ${
-                      destinationType === "customer"
-                        ? "bg-white text-blue-600 shadow-xs font-semibold"
-                        : "text-slate-600"
-                    }`}
+                    className="text-[11px] text-blue-600 hover:underline font-medium shrink-0 cursor-pointer"
                   >
-                    <UserCheck size={11} /> Customer
+                    {customerInputMode === "select" ? "Manual" : "Select"}
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setDestinationType("project");
-                      setCustomerId("");
-                      setCustomerName("");
-                    }}
-                    className={`px-2 py-0.5 rounded flex items-center gap-1 cursor-pointer ${
-                      destinationType === "project"
-                        ? "bg-white text-indigo-600 shadow-xs font-semibold"
-                        : "text-slate-600"
-                    }`}
-                  >
-                    <FolderKanban size={11} /> Project
-                  </button>
-                </div>
+                )}
               </div>
 
               {destinationType === "customer" ? (
@@ -431,7 +451,7 @@ export function NewStockOutPage() {
                         value={customerId}
                         onChange={setCustomerId}
                         options={[
-                          { label: "— Walk-in / Optional Customer —", value: "" },
+                          { label: "— Walk-in / Optional —", value: "" },
                           ...customers.map((c) => ({
                             label: c.name,
                             value: String(c.id),
@@ -455,23 +475,8 @@ export function NewStockOutPage() {
                       <Info size={15} />
                     </button>
                   )}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (customerInputMode === "select") {
-                        setCustomerInputMode("manual");
-                        setCustomerId("");
-                      } else {
-                        setCustomerInputMode("select");
-                        setCustomerName("");
-                      }
-                    }}
-                    className="text-[11px] text-blue-600 hover:underline font-medium shrink-0 cursor-pointer"
-                  >
-                    {customerInputMode === "select" ? "Manual" : "Select"}
-                  </button>
                 </div>
-              ) : (
+              ) : destinationType === "project" ? (
                 <Select
                   value={projectId}
                   onChange={setProjectId}
@@ -481,10 +486,32 @@ export function NewStockOutPage() {
                   }))}
                   placeholder="Select Target Project"
                 />
+              ) : (
+                <Select
+                  value={organizationId}
+                  onChange={setOrganizationId}
+                  options={organizations.map((o) => ({
+                    label: o.name,
+                    value: String(o.id),
+                  }))}
+                  placeholder="Select Organization"
+                />
               )}
             </div>
 
-            <Field label="Reference # (DO / Invoice)" className="lg:col-span-4">
+            <Field label="Purpose *" className="lg:col-span-2">
+              <Select
+                value={stockOutPurpose}
+                onChange={setStockOutPurpose}
+                options={[
+                  { value: "SELL", label: "SELL" },
+                  { value: "TEST", label: "TEST" },
+                  { value: "INTERNAL TRANSFER", label: "INTERNAL TRANSFER" },
+                ]}
+              />
+            </Field>
+
+            <Field label="Reference # (DO / Inv)" className="lg:col-span-2">
               <TextInput
                 value={referenceNumber}
                 onChange={setReferenceNumber}

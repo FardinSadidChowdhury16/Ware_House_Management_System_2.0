@@ -1244,12 +1244,28 @@ export function StockOutPage() {
                             </span>
                           )}
                         </div>
+                      ) : m.organization_name ? (
+                        <div className="flex flex-col items-start gap-0.5">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+                            {m.organization_name}
+                          </span>
+                          {m.stock_out_purpose && (
+                            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">
+                              {m.stock_out_purpose}
+                            </span>
+                          )}
+                        </div>
                       ) : m.customer_name ? (
                         <div className="flex flex-col items-start gap-0.5">
                           <span className="font-medium text-slate-700 flex items-center gap-1">
                             <UserCheck size={12} className="shrink-0 text-slate-400" />
                             {m.customer_name}
                           </span>
+                          {m.stock_out_purpose && (
+                            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">
+                              {m.stock_out_purpose}
+                            </span>
+                          )}
                           {m.is_cross_project && (
                             <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200 mt-0.5" title={`Originally earmarked for ${m.allocated_project_name || "another project"}`}>
                               <AlertCircle size={10} className="shrink-0 text-rose-600" />
@@ -1257,6 +1273,10 @@ export function StockOutPage() {
                             </span>
                           )}
                         </div>
+                      ) : m.stock_out_purpose ? (
+                        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">
+                          {m.stock_out_purpose}
+                        </span>
                       ) : (
                         <span className="text-slate-400">—</span>
                       )}

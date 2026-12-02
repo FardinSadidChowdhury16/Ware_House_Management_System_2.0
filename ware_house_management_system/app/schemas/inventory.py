@@ -69,9 +69,11 @@ class StockMovementCreate(BaseModel):
     to_warehouse_id: Optional[int] = None
     supplier_id: Optional[int] = None
     customer_id: Optional[int] = None
+    organization_id: Optional[int] = None
     project_id: Optional[int] = None
     allocated_project_id: Optional[int] = None
     is_cross_project: Optional[bool] = False
+    stock_out_purpose: Optional[str] = None
     reference_type: Optional[str] = None
     reference_id: Optional[int] = None
     gl_code: Optional[str] = None
@@ -128,8 +130,10 @@ class StockOutLineItem(BaseModel):
 class StockOutRequest(BaseModel):
     warehouse_id: int
     customer_id: Optional[int] = None
+    organization_id: Optional[int] = None
     project_id: Optional[int] = None
     customer_name: Optional[str] = None
+    stock_out_purpose: Optional[str] = None
     reference_number: Optional[str] = None
     gl_code: Optional[str] = None
     lc_number: Optional[str] = None
@@ -211,6 +215,9 @@ class StockMovementListItem(BaseModel):
     supplier_name: Optional[str] = None
     customer_id: Optional[int] = None
     customer_name: Optional[str] = None
+    organization_id: Optional[int] = None
+    organization_name: Optional[str] = None
+    stock_out_purpose: Optional[str] = None
     project_id: Optional[int] = None
     project_name: Optional[str] = None
     project_code: Optional[str] = None

@@ -386,6 +386,8 @@ class InventoryRepository:
             to_wh = self.db.query(Warehouse).filter(Warehouse.id == m.to_warehouse_id).first() if m.to_warehouse_id else None
             supplier = self.db.query(Supplier).filter(Supplier.id == m.supplier_id).first() if m.supplier_id else None
             customer = self.db.query(Customer).filter(Customer.id == m.customer_id).first() if m.customer_id else None
+            from app.models.party import Organization
+            org = self.db.query(Organization).filter(Organization.id == m.organization_id).first() if getattr(m, "organization_id", None) else None
             project = self.db.query(Project).filter(Project.id == m.project_id).first() if getattr(m, "project_id", None) else None
             alloc_proj = self.db.query(Project).filter(Project.id == m.allocated_project_id).first() if getattr(m, "allocated_project_id", None) else None
             serialized_item = self.db.query(SerializedItem).filter(SerializedItem.id == m.product_item_id).first() if m.product_item_id else None
@@ -460,6 +462,9 @@ class InventoryRepository:
                 "supplier_name": supplier.name if supplier else None,
                 "customer_id": m.customer_id,
                 "customer_name": customer.name if customer else None,
+                "organization_id": getattr(m, "organization_id", None),
+                "organization_name": org.name if org else None,
+                "stock_out_purpose": getattr(m, "stock_out_purpose", None),
                 "project_id": getattr(m, "project_id", None),
                 "project_name": project.name if project else None,
                 "project_code": project.code if project else None,
